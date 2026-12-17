@@ -9,14 +9,14 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/Styles/Dash.css?v=20261217u">
-    <link rel="stylesheet" href="/Styles/anuncio_fijo.css?v=20261217u">
-    <link rel="stylesheet" href="/Styles/detail.css?v=20261217u">
-    <link rel="stylesheet" href="/Styles/sections.css?v=20261217u">
-    <link rel="stylesheet" href="/Styles/search.css?v=20261217u">
-    <link rel="stylesheet" href="/Styles/glass.css?v=20261217u">
-    <link rel="stylesheet" href="/Styles/modals.css?v=20261217u">
-    <script src="/Scripts/locale.js?v=20261217u"></script>
+    <link rel="stylesheet" href="/Styles/Dash.css?v=20261217z">
+    <link rel="stylesheet" href="/Styles/anuncio_fijo.css?v=20261217z">
+    <link rel="stylesheet" href="/Styles/detail.css?v=20261217z">
+    <link rel="stylesheet" href="/Styles/sections.css?v=20261217z">
+    <link rel="stylesheet" href="/Styles/search.css?v=20261217z">
+    <link rel="stylesheet" href="/Styles/glass.css?v=20261217z">
+    <link rel="stylesheet" href="/Styles/modals.css?v=20261217z">
+    <script src="/Scripts/locale.js?v=20261217z"></script>
     <script>
         // Modo glass (WebGlassFX): se marca antes de pintar para evitar un parpadeo
         try { document.documentElement.dataset.glass = localStorage.getItem('pc-glass') === 'off' ? 'off' : 'on'; } catch (e) { }
@@ -1677,6 +1677,14 @@
                 </div>
                 <a class="pci-btn pci-btn--stremio" id="pci-stremio-btn" href="#">Instalar</a>
             </div>
+            <button type="button" class="pci-config" id="pci-stremio-config" aria-controls="addon-sheet" aria-expanded="false">
+                <span class="pci-config__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2.2" fill="currentColor"></circle><circle cx="15" cy="12" r="2.2" fill="currentColor"></circle><circle cx="7" cy="18" r="2.2" fill="currentColor"></circle></svg></span>
+                <span class="pci-config__text">
+                    <strong>Personalizar el addon</strong>
+                    <span id="pci-stremio-config-hint">Tus favoritos, Por ver y filtros propios en Stremio</span>
+                </span>
+                <svg class="pci-config__chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+            </button>
             <div class="pci-links">
                 <a class="pci-link" id="pci-stremio-web" href="#" target="_blank" rel="noopener noreferrer">Usar en Stremio Web</a>
                 <button type="button" class="pci-link" id="pci-stremio-copy">Copiar enlace del addon</button>
@@ -1696,6 +1704,25 @@
             </div>
 
         </div>
+    </div>
+
+    <!-- Addon de Stremio: tu enlace personal y tus filtros (lo arma Scripts/addon.js) -->
+    <div class="app-sheet fav-search-sheet addon-sheet pcm-panel" id="addon-sheet" role="dialog"
+        aria-labelledby="addon-sheet-title" aria-hidden="true">
+        <div class="sheet-header">
+            <button type="button" class="sheet-back-btn" id="addon-back-btn" aria-label="Volver a Ajustes" title="Volver">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <div class="chat-meta">
+                <span class="chat-name" id="addon-sheet-title">Addon de Stremio</span>
+                <span class="sheet-status" id="addon-sheet-status">Tu biblioteca y tus filtros</span>
+            </div>
+            <button type="button" class="sheet-close-btn" id="addon-close-btn" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
+        </div>
+        <div class="sheet-body pcm-body" id="addon-sheet-body"></div>
     </div>
 
     <!-- Buscador de favoritos: su propia ventana flotante (misma piel que el chat) -->
@@ -1858,11 +1885,12 @@
         </div>
     </div>
 
-    <script src="/Scripts/Main.js?v=20261217u" defer></script>
-    <script src="/Scripts/anuncio_fijo.js?v=20261217u" defer></script>
-    <script src="/Scripts/glass.js?v=20261217u" type="module"></script>
-    <script src="/Scripts/cuenta.js?v=20261217u" type="module"></script>
-    <script src="/Scripts/instalar.js?v=20261217u" defer></script>
+    <script src="/Scripts/Main.js?v=20261217z" defer></script>
+    <script src="/Scripts/anuncio_fijo.js?v=20261217z" defer></script>
+    <script src="/Scripts/glass.js?v=20261217z" type="module"></script>
+    <script src="/Scripts/cuenta.js?v=20261217z" type="module"></script>
+    <script src="/Scripts/instalar.js?v=20261217z" defer></script>
+    <script src="/Scripts/addon.js?v=20261217z" defer></script>
     <script>
         (function () {
             // Load and apply custom neon theme on page load

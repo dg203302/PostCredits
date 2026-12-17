@@ -1494,7 +1494,9 @@ const preventDefault = (e) => {
     const settingsMenu = document.getElementById('backdrop-settings-menu');
     const favSheet = document.getElementById('fav-search-sheet');
     if (settingsMenu && settingsMenu.classList.contains('active')) {
-        if (!settingsMenu.contains(e.target) && !(favSheet && favSheet.contains(e.target))) {
+        const addonSheet = document.getElementById('addon-sheet');
+        if (!settingsMenu.contains(e.target) && !(favSheet && favSheet.contains(e.target))
+            && !(addonSheet && addonSheet.contains(e.target))) {
             e.preventDefault();
         }
     }
@@ -1550,7 +1552,10 @@ function setSettingsMenuOpen(open) {
         if (typeof window.closeCineRoulette === 'function') window.closeCineRoulette();
     }
     settingsMenu.classList.toggle('active', open);
-    if (!open) setFavSearchOpen(false);
+    if (!open) {
+        setFavSearchOpen(false);
+        window.pcAddonSheet?.close();
+    }
     // El del hero (Inicio) y el flotante del topbar (resto de las secciones)
     document.querySelectorAll('#settings-backdrop-btn, .app-topbar-settings-btn').forEach((btn) => {
         btn.classList.toggle('active', open);
@@ -1573,8 +1578,11 @@ function toggleSettingsMenu() {
 if (settingsMenu) {
     document.addEventListener('click', (e) => {
         if (!settingsMenu.classList.contains('active')) return;
+        // Un panel que se re-dibuja al tocarlo (chips del addon) deja el destino fuera de la página
+        if (!e.target.isConnected) return;
         if (settingsMenu.contains(e.target) || e.target.closest('[data-backdrop-action="settings"]')) return;
         if (favSearchSheet && favSearchSheet.contains(e.target)) return;
+        if (e.target.closest('#addon-sheet')) return;
         setSettingsMenuOpen(false);
     });
 }
@@ -1672,7 +1680,8 @@ if (favSearchSheet) {
     enableSheetSwipe(favSearchSheet, () => setFavSearchOpen(false));
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if (favSearchSheet.classList.contains('active')) setFavSearchOpen(false);
+        if (window.pcAddonSheet?.isOpen()) window.pcAddonSheet.close();
+        else if (favSearchSheet.classList.contains('active')) setFavSearchOpen(false);
         else if (settingsMenu?.classList.contains('active')) setSettingsMenuOpen(false);
     });
 }
@@ -1926,6 +1935,42 @@ if (bgSpeedRadios.length > 0) {
 		});
 	});
 }
+
+// ---------- Por ver (lista para ver más tarde; se sincroniza con la cuenta y llega a Stremio) ----------
+const WATCH_KEY = 'pcPorVer';
+
+function readWatchlist() {
+    try { return JSON.parse(localStorage.getItem(WATCH_KEY) || '[]') || []; } catch { return []; }
+}
+
+function isInWatchlist(id, mediaType) {
+    return readWatchlist().some(w => w.id == id && (w.media_type || 'movie') === (mediaType || 'movie'));
+}
+
+function setWatchBtnState(btn, on) {
+    if (!btn) return;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+    const label = on ? 'Quitar de Por ver' : 'Agregar a Por ver';
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+}
+
+function toggleWatchlist(item, btnEl) {
+    const list = readWatchlist();
+    const type = item.media_type || 'movie';
+    const i = list.findIndex(w => w.id == item.id && (w.media_type || 'movie') === type);
+    if (i >= 0) list.splice(i, 1);
+    else list.push({ id: item.id, title: item.title, poster_path: item.poster_path || null, media_type: type });
+    localStorage.setItem(WATCH_KEY, JSON.stringify(list));
+    setWatchBtnState(btnEl, i < 0);
+}
+
+// Si la cuenta trae cambios mientras la ficha está abierta
+window.addEventListener('pc-watchlist-change', () => {
+    const btn = document.getElementById('watch-btn');
+    if (btn) setWatchBtnState(btn, isInWatchlist(btn.dataset.id, btn.dataset.type));
+});
 
 function isFavorite(id) {
     let favs = JSON.parse(localStorage.getItem('postCreditsFavs') || '[]');
@@ -4354,6 +4399,7 @@ function renderMovieDetails(details, mediaType) {
 
     const heartSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
     const playSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
+    const bookmarkSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
     const stremioSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="3"></rect><path d="M10 8.5v5l4.2-2.5z" fill="currentColor"></path><path d="M8 21h8"></path></svg>`;
 
     const linkChips = [
@@ -4407,6 +4453,7 @@ function renderMovieDetails(details, mediaType) {
             ? `<button class="pcd-cta" data-video-key="${heroTrailerKey}">${playSVG}<span>Ver trailer</span></button>`
             : ''}
                             <button class="pcd-icon-btn fav-btn ${isFavorite(details.id) ? 'active' : ''}" id="fav-btn" data-id="${details.id}" title="Agregar a favoritos" aria-label="Agregar a favoritos">${heartSVG}</button>
+                            <button type="button" class="pcd-icon-btn watch-btn ${isInWatchlist(details.id, mediaType) ? 'active' : ''}" id="watch-btn" data-id="${details.id}" data-type="${mediaType}" aria-pressed="${isInWatchlist(details.id, mediaType)}" title="${isInWatchlist(details.id, mediaType) ? 'Quitar de Por ver' : 'Agregar a Por ver'}" aria-label="${isInWatchlist(details.id, mediaType) ? 'Quitar de Por ver' : 'Agregar a Por ver'}">${bookmarkSVG}</button>
                             <button class="pcd-pill-btn trivia-btn" id="trivia-btn" title="Jugar Cine-Trivia">Trivia</button>
                             ${details.external_ids && details.external_ids.imdb_id ? `<button type="button" class="pcd-pill-btn pcd-stremio-btn" data-stremio-type="${isTv ? 'series' : 'movie'}" data-stremio-id="${details.external_ids.imdb_id}" title="Abrir en la app de Stremio">${stremioSVG}<span>Stremio</span></button>` : ''}
                             <span class="pcd-actions__sep" aria-hidden="true"></span>
@@ -4621,6 +4668,15 @@ function renderMovieDetails(details, mediaType) {
             }
         });
     }
+
+    document.getElementById('watch-btn')?.addEventListener('click', (e) => {
+        toggleWatchlist({
+            id: details.id,
+            title: title,
+            poster_path: details.poster_path,
+            media_type: mediaType
+        }, e.currentTarget);
+    });
 
     const triviaBtnEl = document.getElementById('trivia-btn');
     if (triviaBtnEl) triviaBtnEl.addEventListener('click', () => initCineTrivia(details));
@@ -5975,6 +6031,7 @@ document.addEventListener('click', (e) => {
             else window.toggleBackdropView(false);
             return true;
         },
+        () => isOpen('#addon-sheet.active') && (window.pcAddonSheet.close(), true),
         () => isOpen('#fav-search-sheet.active') && (setFavSearchOpen(false), true),
         () => isOpen('.trivia-modal.active') && (closeTriviaModal(), true),
         () => isOpen('.roulette-modal.active') && (window.closeCineRoulette(), true),

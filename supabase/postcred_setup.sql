@@ -121,3 +121,54 @@ $$;
 -- Etapa 3 (reseñas públicas), cuando llegue: sumar esta regla de lectura
 -- create policy vistas_publicas on "PostCred".vistas for select to anon, authenticated using (publica);
 -- y: grant select on "PostCred".vistas to anon;
+
+-- =========================================================================
+-- Addon de Stremio (migración postcred_addon_stremio)
+-- Filtros guardados y una clave privada por usuario. El addon (netlify/edge-functions/stremio.js)
+-- llama a addon_config(clave) con la clave pública (anon) y recibe solo los filtros y los IDs de
+-- TMDB de favoritos y "por ver".
+-- =========================================================================
+create table if not exists "PostCred".addon (
+    usuario uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+    token text not null unique default replace(gen_random_uuid()::text, '-', '')
+        check (token ~ '^[a-f0-9]{32}$'),
+    filtros jsonb not null default '[]'::jsonb
+        check (jsonb_typeof(filtros) = 'array' and jsonb_array_length(filtros) <= 20 and pg_column_size(filtros) < 32768),
+    actualizado timestamptz not null default now()
+);
+
+alter table "PostCred".addon enable row level security;
+
+create policy addon_propio on "PostCred".addon
+    for all to authenticated
+    using (usuario = (select auth.uid()))
+    with check (usuario = (select auth.uid()));
+
+grant select, insert, update, delete on "PostCred".addon to authenticated;
+
+create or replace function "PostCred".addon_config(p_token text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select jsonb_build_object(
+        'filtros', a.filtros,
+        'favoritos', coalesce((
+            select jsonb_agg(jsonb_build_object('id', f.tmdb_id, 'tipo', f.tipo) order by f.orden, f.creado)
+            from "PostCred".favoritos f where f.usuario = a.usuario), '[]'::jsonb),
+        'por_ver', coalesce((
+            select jsonb_agg(jsonb_build_object('id', p.tmdb_id, 'tipo', p.tipo) order by p.creado desc)
+            from "PostCred".por_ver p where p.usuario = a.usuario), '[]'::jsonb)
+    )
+    from "PostCred".addon a
+    where p_token ~ '^[a-f0-9]{32}$' and a.token = p_token;
+$$;
+
+revoke all on function "PostCred".addon_config(text) from public;
+grant execute on function "PostCred".addon_config(text) to anon;
+
+-- El addon llama a addon_config() con la clave pública: necesita entrar al schema
+-- (migración postcred_addon_anon_schema_usage). anon no tiene permisos sobre ninguna tabla.
+grant usage on schema "PostCred" to anon;

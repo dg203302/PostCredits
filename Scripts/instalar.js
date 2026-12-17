@@ -89,15 +89,18 @@
     const stWeb = document.getElementById('pci-stremio-web');
     const stCopy = document.getElementById('pci-stremio-copy');
 
-    function addonManifestUrl() {
+    // Con sesión y clave (Scripts/addon.js), el enlace es el personal: suma tu biblioteca y tus filtros
+    function addonManifestUrl(token = window.pcAddonToken) {
         // En el servidor local no hay funciones de Netlify: se usa el sitio publicado
         const local = /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
         const host = local ? ADDON_HOST_FALLBACK : location.host;
-        const lang = window.PC_LANG || 'es-MX';
+        const lang = ADDON_LANGS.includes(window.PC_LANG) ? window.PC_LANG : 'es-MX';
         const region = /^[A-Z]{2}$/.test(window.PC_REGION || '') ? window.PC_REGION : 'AR';
-        const cfg = ADDON_LANGS.includes(lang) ? `${lang}.${region}/` : '';
+        const key = /^[a-f0-9]{32}$/.test(token || '') ? `.${token}` : '';
+        const cfg = (ADDON_LANGS.includes(window.PC_LANG) || key) ? `${lang}.${region}${key}/` : '';
         return `https://${host}/stremio/${cfg}manifest.json`;
     }
+    window.pcAddonManifestUrl = addonManifestUrl;
 
     function renderStremio() {
         if (!stBtn) return;
@@ -107,8 +110,7 @@
         stCopy.dataset.url = https;
     }
 
-    stCopy?.addEventListener('click', async () => {
-        const url = stCopy.dataset.url || addonManifestUrl();
+    async function copyText(url) {
         let ok = false;
         try { await navigator.clipboard.writeText(url); ok = true; } catch { /* sin permiso */ }
         if (!ok) {
@@ -122,10 +124,14 @@
             try { ok = document.execCommand('copy'); } catch { ok = false; }
             field.remove();
         }
-        if (!ok) {
-            window.prompt('Copiá este enlace y pegalo en el buscador de addons de Stremio:', url);
-            return;
-        }
+        if (!ok) window.prompt('Copiá este enlace y pegalo en el buscador de addons de Stremio:', url);
+        return ok;
+    }
+    window.pcCopyText = copyText;
+
+    stCopy?.addEventListener('click', async () => {
+        const url = stCopy.dataset.url || addonManifestUrl();
+        if (!(await copyText(url))) return;
         const prev = 'Copiar enlace del addon';
         stCopy.textContent = 'Enlace copiado';
         stCopy.classList.add('is-done');
@@ -133,6 +139,7 @@
     });
 
     renderStremio();
+    window.pcRenderStremioInstall = renderStremio;
     // El país puede confirmarse después de cargar (locale.js): se recalcula justo antes de usarlo
     [stBtn, stWeb, stCopy].forEach(el => {
         el?.addEventListener('pointerdown', renderStremio);
