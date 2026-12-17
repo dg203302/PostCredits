@@ -1,0 +1,474 @@
+/* =========================================================================
+   PostCredits – Modo Glass (WebGlassFX)
+   Todo vive bajo html[data-glass="on"]: con el modo apagado no cambia nada.
+   Las reglas base de WebGlassFX usan :where() (especificidad 0), así que acá
+   se redeclaran con prefijo para ganarle a los fondos/bordes propios de Dash.css.
+   El vidrio toma el color del fondo actual vía --title-color / --title-glow-dimmer
+   (los publica el extractor de color del carrusel en Main.js).
+   ========================================================================= */
+
+html[data-glass="on"] {
+	--g-tint:        rgb(14 16 24 / 0.30);
+	--g-tint-liquid: rgb(14 16 24 / 0.16);
+	--g-tint-strong: rgb(16 18 28 / 0.62);
+	--g-fallback:    rgb(18 21 31 / 0.88);
+	--g-border:      rgb(255 255 255 / 0.14);
+	--g-highlight:   rgb(255 255 255 / 0.34);
+	--g-shadow:      0 16px 36px -14px rgb(0 0 0 / 0.65);
+}
+
+/* ── Vidrio base ── */
+html[data-glass="on"] .wgfx {
+	--wgfx-tint: var(--g-tint);
+	--wgfx-border: var(--g-border);
+	--wgfx-highlight: var(--g-highlight);
+	--wgfx-shadow: var(--g-shadow);
+	--wgfx-fallback: var(--g-fallback);
+	--wgfx-blur: 22px;
+	--wgfx-saturate: 170%;
+	--wgfx-noise: 0.05;
+	isolation: isolate;
+	background-color: var(--wgfx-tint);
+	background-image: none;
+	border-color: transparent;
+	-webkit-backdrop-filter: blur(var(--wgfx-blur)) saturate(var(--wgfx-saturate));
+	backdrop-filter: blur(var(--wgfx-blur)) saturate(var(--wgfx-saturate));
+	box-shadow: inset 0 1px 0 0 var(--wgfx-highlight), var(--wgfx-shadow);
+}
+
+/* Borde con luz. Reemplaza la línea de acento ::before de las hojas y el chat
+   (#chat-window va aparte: su regla con ID le ganaría a la genérica). */
+html[data-glass="on"] .wgfx::before,
+html[data-glass="on"] #chat-window.wgfx::before {
+	content: "";
+	display: block;
+	position: absolute;
+	inset: 0;
+	width: auto;
+	height: auto;
+	z-index: -1;
+	padding: var(--wgfx-border-width, 1px);
+	border-radius: inherit;
+	background: linear-gradient(
+		var(--wgfx-light-angle-live, var(--wgfx-light-angle, 135deg)),
+		var(--wgfx-highlight),
+		var(--wgfx-border) 30%,
+		transparent 55%,
+		var(--wgfx-border)
+	);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	mask-composite: exclude;
+	pointer-events: none;
+}
+
+/* Refracción (Chromium; en el resto queda esmerilado) */
+html[data-glass="on"] .wgfx[data-wgfx-liquid] {
+	--wgfx-tint: var(--g-tint-liquid);
+	-webkit-backdrop-filter: blur(var(--wgfx-liquid-blur, 1px)) saturate(var(--wgfx-saturate)) var(--wgfx-liquid-filter);
+	backdrop-filter: blur(var(--wgfx-liquid-blur, 1px)) saturate(var(--wgfx-saturate)) var(--wgfx-liquid-filter);
+	box-shadow:
+		inset 0 1px 0 0 var(--wgfx-highlight),
+		inset 0 -1px 1px 0 rgb(255 255 255 / 0.10),
+		inset 0 0 18px -6px var(--wgfx-highlight),
+		var(--wgfx-shadow);
+}
+
+/* Animaciones (resortes de WebGlassFX): luz que sigue al puntero y "squish" al tocar */
+/* Sin perspectiva 3D: la inclinación no se usa (rx/ry siempre 0) y una transformación 3D hace
+   que Chrome dibuje la capa a menos resolución en pantallas de alta densidad: en celulares las
+   tarjetas y botones de vidrio se veían borrosos. El "squish" al tocar sigue con scale (2D). */
+html[data-glass="on"] {
+	/* La regla de la librería es :where(.wgfx[data-wgfx-motion]) { transform: perspective(...) ... }.
+	   Con perspective(none) y giros en 0 la transformación queda plana, y las reglas propias de
+	   cada elemento (como translate para centrar) siguen ganando. */
+	--wgfx-perspective: none;
+}
+
+html[data-glass="on"] .wgfx[data-wgfx-motion] {
+	scale: var(--wgfx-sx, 1) var(--wgfx-sy, 1);
+	opacity: var(--wgfx-opacity, 1);
+	background-image: radial-gradient(
+		circle at var(--wgfx-mx, 50%) var(--wgfx-my, 0%),
+		rgb(255 255 255 / calc(var(--wgfx-glow, 0) * var(--wgfx-glow-strength, 0.28))),
+		transparent 60%
+	);
+	transition-property: border-color, box-shadow, background-color, color;
+}
+
+/* ── Componentes ── */
+
+/* Header (búsqueda + banner): la barra interna queda como un hueco más claro en el vidrio */
+html[data-glass="on"] .app-header-card .search-bar {
+	background: rgb(255 255 255 / 0.07) !important;
+	border-color: rgb(255 255 255 / 0.10);
+}
+
+/* Barra inferior: las píldoras toman un poco del color del fondo actual */
+/* Un solo contorno: sin el borde de Dash.css (el borde con luz lo pone WebGlassFX),
+   sin brillo interno y sin el recuadro propio del botón: la píldora entera es el botón. */
+html[data-glass="on"] .tab-footer-group.wgfx {
+	--wgfx-radius: 30px;
+	--wgfx-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.7);
+	border: 0;
+	padding: 6px;
+	box-shadow: inset 0 1px 0 0 var(--wgfx-highlight), var(--wgfx-shadow);
+}
+
+html[data-glass="on"] .tab-footer-group.wgfx .tab-footer-toggle {
+	background: transparent;
+	border-radius: 24px;
+}
+
+html[data-glass="on"] .tab-footer-group.wgfx .tab-footer-btn {
+	border-radius: 24px;
+}
+
+html[data-glass="on"] .tab-footer-group.wgfx .tab-footer-btn.active {
+	background: rgb(255 255 255 / 0.10);
+}
+
+/* Botones redondos: el radio de WebGlassFX no debe pisar el círculo */
+html[data-glass="on"] .app-topbar-settings-btn.wgfx,
+html[data-glass="on"] .app-topbar-back-btn.wgfx,
+html[data-glass="on"] .fullscreen-exit-btn.wgfx,
+html[data-glass="on"] #back-to-top-btn.wgfx {
+	border-radius: 50%;
+	color: #fff;
+}
+
+/* "Saber más": su flecha usa ::after, que WebGlassFX usa para el grano → se restaura */
+html[data-glass="on"] .explore-more-btn.wgfx {
+	border-radius: 999px;
+	color: rgb(255 255 255 / 0.8);
+}
+
+html[data-glass="on"] .explore-more-btn.wgfx::after {
+	position: static;
+	inset: auto;
+	z-index: auto;
+	opacity: 1;
+	background: none;
+	mix-blend-mode: normal;
+}
+
+/* Hojas (Ajustes, Ruleta, Favoritos), chat y lector de noticias: vidrio más denso
+   para que el texto se lea, con la línea de acento como sombra interna superior */
+html[data-glass="on"] .app-sheet.wgfx,
+html[data-glass="on"] #chat-window.wgfx,
+html[data-glass="on"] .news-reader__panel.wgfx {
+	--wgfx-tint: var(--g-tint-strong);
+	--wgfx-blur: 30px;
+	--wgfx-noise: 0.04;
+	box-shadow:
+		inset 0 2px 0 0 var(--title-color, #e50914),
+		inset 0 3px 0 0 var(--wgfx-highlight),
+		0 24px 60px -20px rgb(0 0 0 / 0.8);
+}
+
+@media (max-width: 760px) {
+	/* En móvil las hojas ocupan la pantalla: sin línea de acento, como antes */
+	html[data-glass="on"] .app-sheet.wgfx,
+	html[data-glass="on"] #chat-window.wgfx,
+	html[data-glass="on"] .news-reader__panel.wgfx {
+		box-shadow: inset 0 1px 0 0 var(--wgfx-highlight);
+	}
+}
+
+/* Menú de géneros de la ruleta (glassSelect) */
+html[data-glass="on"] .roulette-genre-selector .wgfx-select {
+	--wgfx-select-active: var(--title-glow-dimmer, rgb(255 255 255 / 0.16));
+	font-size: 0.8rem;
+}
+
+/* Vive dentro de la hoja (que ya es vidrio y "ciega" su backdrop): sin relleno denso
+   el panel quedaría transparente sobre el texto de la ruleta */
+html[data-glass="on"] .roulette-genre-selector .wgfx-select__popup.wgfx {
+	--wgfx-tint: rgb(18 21 31 / 0.95);
+	--wgfx-fallback: rgb(18 21 31 / 0.97);
+	z-index: 20;
+}
+
+/* =========================================================================
+   Página de detalle
+   ========================================================================= */
+
+/* El backdrop se oscurece un poco menos: el vidrio necesita algo que refractar */
+html[data-glass="on"] body:not(.tabs-active) .color-overlay {
+	background: rgba(5, 8, 16, 0.5);
+}
+
+/* Barra flotante: ← título 👁 (en escritorio se centra con transform: va sin animaciones) */
+html[data-glass="on"] .pcd-bar.wgfx {
+	--wgfx-radius: 999px;
+	border-radius: 999px;
+	border: 0;
+}
+
+/* Los botones de la barra quedan dentro del vidrio: burbujas blancas translúcidas */
+html[data-glass="on"] .pcd-bar .pcd-bar__btn {
+	background: rgb(255 255 255 / 0.14);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+html[data-glass="on"] .pcd-bar .pcd-bar__btn:hover {
+	background: rgb(255 255 255 / 0.24);
+}
+
+/* "Ver trailer" y el play del póster: vidrio líquido teñido de ámbar */
+html[data-glass="on"] .pcd-cta.wgfx,
+html[data-glass="on"] .pcd-play.wgfx {
+	--wgfx-tint: rgb(255 193 7 / 0.74);
+	--wgfx-highlight: rgb(255 255 255 / 0.7);
+	--wgfx-shadow: 0 10px 26px -8px rgb(255 160 0 / 0.6);
+	border: 0;
+	color: #14161d;
+}
+
+html[data-glass="on"] .pcd-cta.wgfx {
+	--wgfx-radius: 999px;
+	border-radius: 999px;
+}
+
+html[data-glass="on"] .pcd-play.wgfx {
+	border-radius: 50%;
+}
+
+/* Favorito, Trivia y enlaces: chips de vidrio */
+html[data-glass="on"] .pcd-actions .pcd-icon-btn.wgfx,
+html[data-glass="on"] .pcd-actions .pcd-pill-btn.wgfx,
+html[data-glass="on"] .pcd-chip--link.wgfx {
+	--wgfx-radius: 999px;
+	--wgfx-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.6);
+	border-radius: 999px;
+	border: 0;
+}
+
+html[data-glass="on"] .pcd-actions .fav-btn.active.wgfx {
+	--wgfx-tint: rgb(230 57 70 / 0.66);
+	--wgfx-shadow: 0 8px 22px -8px rgb(230 57 70 / 0.7);
+}
+
+html[data-glass="on"] .pcd-actions .trivia-btn.wgfx {
+	--wgfx-tint: rgb(255 183 3 / 0.16);
+	--wgfx-border: rgb(255 183 3 / 0.35);
+}
+
+/* Pestañas: una píldora de vidrio líquido */
+html[data-glass="on"] .pcd-tabs.wgfx {
+	--wgfx-radius: 999px;
+	border-radius: 999px;
+	border: 0;
+}
+
+/* Tarjetas (ficha, reparto, videos, sinopsis en móvil): vidrio esmerilado denso */
+html[data-glass="on"] .pcd-card,
+html[data-glass="on"] .pcd-video {
+	background: var(--g-tint-strong);
+	-webkit-backdrop-filter: blur(30px) saturate(170%);
+	backdrop-filter: blur(30px) saturate(170%);
+	box-shadow: inset 0 1px 0 0 var(--g-highlight), inset 0 0 0 1px var(--g-border), var(--g-shadow);
+}
+
+html[data-glass="on"] body:not(.tabs-active):has(.pcd) .color-overlay {
+	background: linear-gradient(180deg, rgb(5 8 22 / 0.15) 0%, rgb(5 8 22 / 0.45) 45%, rgb(5 8 22 / 0.72) 100%);
+}
+
+@media (max-width: 768px) {
+	html[data-glass="on"] .pcd-synopsis {
+		background: var(--g-tint-strong);
+		-webkit-backdrop-filter: blur(30px) saturate(170%);
+		backdrop-filter: blur(30px) saturate(170%);
+		box-shadow: inset 0 1px 0 0 var(--g-highlight), inset 0 0 0 1px var(--g-border), var(--g-shadow);
+	}
+}
+
+/* =========================================================================
+   Listas y modales
+   ========================================================================= */
+
+html[data-glass="on"] .news-card-home.wgfx,
+html[data-glass="on"] .trailer-card.wgfx,
+html[data-glass="on"] .search-result-card.wgfx {
+	--wgfx-tint: rgb(16 18 28 / 0.42);
+	--wgfx-radius: 18px;
+	border-radius: 18px;
+	border-color: transparent;
+}
+
+/* Logos de "Saber más" */
+html[data-glass="on"] .links-grid .external-link.wgfx {
+	border-color: transparent;
+}
+
+/* Trivia y panel del actor: vidrio denso para leer bien */
+html[data-glass="on"] .trivia-modal-content.wgfx,
+html[data-glass="on"] .actor-drawer.wgfx {
+	--wgfx-tint: var(--g-tint-strong);
+	--wgfx-blur: 30px;
+}
+
+html[data-glass="on"] .actor-drawer.wgfx {
+	border-radius: 26px 0 0 26px;
+}
+
+/* Historial de búsqueda: vive dentro del header de vidrio, así que no puede
+   desenfocar la página; va casi opaco y con la misma forma redondeada */
+html[data-glass="on"] .search-history-dropdown {
+	background: rgb(18 21 31 / 0.95);
+	border-color: rgb(255 255 255 / 0.12);
+	border-radius: 18px;
+}
+
+/* Ajustes flotante: abierto, el vidrio toma el color del fondo actual */
+html[data-glass="on"] .app-topbar-settings-btn.active.wgfx {
+	--wgfx-tint: var(--title-glow-dimmer, rgb(229 9 20 / 0.22));
+	color: var(--title-color, #fff);
+}
+
+/* =========================================================================
+   Inicio, Películas y Series, Tráileres (Styles/sections.css)
+   ========================================================================= */
+html[data-glass="on"] .pch-cta.wgfx,
+html[data-glass="on"] .pct-play.wgfx {
+	--wgfx-tint: rgb(255 193 7 / 0.74);
+	--wgfx-highlight: rgb(255 255 255 / 0.7);
+	--wgfx-shadow: 0 10px 26px -8px rgb(255 160 0 / 0.6);
+	border: 0;
+	color: #14161d;
+}
+
+html[data-glass="on"] .pct-play.wgfx {
+	--wgfx-tint: rgb(255 255 255 / 0.1);
+	color: #fff;
+	border-radius: 50%;
+}
+
+html[data-glass="on"] .pch-cta.wgfx,
+html[data-glass="on"] .pch-btn.wgfx,
+html[data-glass="on"] .pcs-seg.wgfx,
+html[data-glass="on"] .pct-filters button.wgfx {
+	--wgfx-radius: 999px;
+	border-radius: 999px;
+	border: 0;
+}
+
+html[data-glass="on"] .pch-arrow.wgfx,
+html[data-glass="on"] .pcs-round.wgfx {
+	border-radius: 50%;
+	border: 0;
+}
+
+html[data-glass="on"] .pch-shortcut.wgfx {
+	--wgfx-radius: 22px;
+	border-radius: 22px;
+	border: 0;
+}
+
+html[data-glass="on"] .pct-filters button[aria-pressed="true"].wgfx {
+	--wgfx-tint: rgb(255 193 7 / 0.8);
+	color: #14161d;
+}
+
+@media (max-width: 768px) {
+	html[data-glass="on"] .pch-shortcut.wgfx {
+		--wgfx-radius: 20px;
+		border-radius: 20px;
+	}
+}
+
+/* Menú de géneros de Películas y Series: el botón de WebGlassFX es la píldora. La envoltura no
+   lleva vidrio propio (encerraba la lista debajo del destacado) y el encabezado queda por encima. */
+html[data-glass="on"] .pcs-head {
+	position: relative;
+	z-index: 6;
+}
+
+html[data-glass="on"] .pcs-select {
+	height: auto;
+	background: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	box-shadow: none;
+}
+
+html[data-glass="on"] .pcs-select > svg {
+	display: none;
+}
+
+html[data-glass="on"] .pcs-select .wgfx-select__button {
+	--wgfx-radius: 999px;
+	border-radius: 999px;
+	height: 50px;
+	min-width: 176px;
+	padding: 0 18px 0 20px;
+	gap: 12px;
+	font-size: 0.88rem;
+	color: #fff;
+}
+
+html[data-glass="on"] .pcs-select .wgfx-select__popup {
+	left: auto;
+	right: 0;
+	min-width: 220px;
+	max-height: min(360px, 60vh);
+	--wgfx-radius: 18px;
+	border-radius: 18px;
+}
+
+html[data-glass="on"] .pcs-select .wgfx-select__option {
+	white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+	html[data-glass="on"] .pcs-select .wgfx-select__button {
+		height: 44px;
+	}
+}
+
+/* Opción resaltada de los menús de vidrio: sin la línea de luz interna */
+html[data-glass="on"] .wgfx-select__indicator {
+	box-shadow: none;
+}
+
+/* =========================================================================
+   Búsqueda (Styles/search.css)
+   ========================================================================= */
+html[data-glass="on"] .pcq-filter.wgfx {
+	--wgfx-radius: 999px;
+	border-radius: 999px;
+	border: 0;
+}
+
+html[data-glass="on"] .pcq-filter[aria-pressed="true"].wgfx {
+	--wgfx-tint: rgb(255 193 7 / 0.8);
+	color: #14161d;
+}
+
+html[data-glass="on"] .pcq-best__actions .pch-cta.wgfx {
+	--wgfx-tint: rgb(255 193 7 / 0.85);
+	color: #14161d;
+}
+
+/* Aviso de inicio de sesión (Scripts/cuenta.js) */
+html[data-glass="on"] .pcc-modal__panel.wgfx {
+	--wgfx-radius: 32px;
+	--wgfx-tint: rgb(16 18 28 / 0.62);
+	border-radius: 32px;
+}
+
+@media (max-width: 768px) {
+	html[data-glass="on"] .pcc-modal__panel.wgfx {
+		--wgfx-radius: 30px;
+		border-radius: 30px;
+	}
+}
+
+/* Contenedores con un video de YouTube adentro: sin desenfoque (ver guardVideoGlass en Main.js).
+   El fondo opaco reemplaza al vidrio para que el texto se siga leyendo. */
+html body .pc-has-video {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	background-color: rgba(12, 14, 22, 0.96) !important;
+}

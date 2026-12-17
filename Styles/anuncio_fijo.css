@@ -1,0 +1,115 @@
+/* Header superior: barra de búsqueda + banner (mismo anuncio 728x90 que TrAIner) juntos en
+   una sola tarjeta flotante. Scripts/anuncio_fijo.js escala el banner al ancho disponible y
+   publica el alto real del header en --app-header-h para que el contenido no quede tapado. */
+
+:root {
+	--app-header-h: 120px;
+}
+
+/* La tarjeta ocupa el lugar que antes tenía solo la búsqueda */
+.app-topbar .app-header-card {
+	pointer-events: auto;
+	width: 90%;
+	max-width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 6px;
+	border-radius: 26px;
+	background: rgba(22, 25, 31, 0.86);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+	backdrop-filter: blur(20px);
+	-webkit-backdrop-filter: blur(20px);
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+.app-topbar .app-header-card .app-topbar-search-wrapper {
+	width: 100%;
+}
+
+/* Dentro de la tarjeta la búsqueda no lleva su propio fondo/borde: la tarjeta ya los da */
+.app-header-card .search-bar {
+	background: rgba(255, 255, 255, 0.06) !important;
+	border-color: rgba(255, 255, 255, 0.08);
+	box-shadow: none;
+}
+
+/* El historial de búsqueda se despliega por encima del banner */
+.app-header-card .search-history-dropdown {
+	z-index: 5;
+}
+
+/* Escritorio: búsqueda y banner lado a lado, en una sola fila compacta */
+@media (min-width: 900px) {
+	.app-topbar .app-header-card {
+		flex-direction: row;
+		align-items: center;
+		width: min(92%, 1040px);
+		max-width: none;
+		gap: 10px;
+	}
+
+	.app-topbar .app-header-card .app-topbar-search-wrapper {
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 0;
+	}
+
+	.app-header-card .pt-ad-container {
+		flex: 0 0 auto;
+		/* Alto del banner = alto de la barra de búsqueda (728x90 escalado a ~44px) */
+		width: 356px;
+	}
+}
+
+.pt-ad-container {
+	width: 100%;
+	margin: 0;
+	min-width: 0;
+}
+
+/* El banner (728x90) se escala para ocupar el ancho; el alto sale de esa escala. */
+.pt-ad-slot-wrapper {
+	position: relative;
+	width: 100%;
+	height: var(--pt-ad-slot-h, 40px);
+	border-radius: 16px;
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.03);
+}
+
+.pt-ad-slot-wrapper iframe,
+.pt-ad-slot-wrapper img {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: block;
+	max-width: none !important;
+	width: 728px !important;
+	height: 90px !important;
+	margin: 0;
+	border: 0;
+	transform-origin: 0 0;
+	transform: scale(var(--pt-ad-scale, 0.45));
+}
+
+/* Ocultar el header en la vista de fondo a pantalla completa */
+body.backdrop-view-mode .app-topbar {
+	display: none !important;
+}
+
+/* El contenido de las pestañas arranca debajo del header (que ahora es más alto) */
+body .tab-panel:not(.tab-panel--home) {
+	padding-top: calc(var(--app-header-h) + 16px);
+}
+
+body.search-active .content-grid {
+	padding-top: calc(var(--app-header-h) + 16px);
+}
+
+/* Sin anuncio entregado: no se deja un hueco vacío en el header */
+.pt-ad-container.is-empty {
+	display: none;
+}

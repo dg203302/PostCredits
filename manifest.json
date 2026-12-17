@@ -1,14 +1,20 @@
 {
-  "name": "Post Credits",
-  "short_name": "Post Credits",
-  "start_url": "https://postcredits.netlify.app/",
-  "display": "standalone",
-  "description": "A movie companion app that provides information about movies, TV shows, and the people who make them.",
-  "lang": "en-US",
+  "id": "/",
+  "name": "PostCredits",
+  "short_name": "PostCredits",
+  "description": "Cartelera, tráileres, noticias y fichas de películas y series, con trivia y ruleta para elegir qué ver.",
+  "lang": "es",
   "dir": "ltr",
-  "theme_color": "#000000",
-  "background_color": "#000000",
-  "orientation": "portrait-primary",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0b0d14",
+  "background_color": "#0b0d14",
+  "categories": [
+    "entertainment",
+    "movies"
+  ],
   "icons": [
     {
       "src": "Icons/manifest-icon-192.maskable.png",

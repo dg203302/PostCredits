@@ -1,3 +1,13 @@
 [[edge_functions]]
   function = "Enviar_msg"
   path = "/Chatbot"
+[[edge_functions]]
+  function = "geo"
+  path = "/geo"
+[[edge_functions]]
+  function = "noticias"
+  path = "/noticias"
+[[edge_functions]]
+  function = "stremio"
+  path = "/stremio/*"
+  cache = "manual"

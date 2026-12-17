@@ -1,0 +1,1814 @@
+/* =========================================================================
+   Modales: un solo sistema
+   - Panel lateral (escritorio): Ajustes, Favoritos y CineBot. 440px, alto completo.
+   - Diálogo centrado (escritorio): Ruleta, Trivia y Noticias.
+   - Móvil: todos son una hoja que sube desde abajo, con manija.
+   Se carga después de Dash.css, glass.css y los estilos en línea del chat;
+   "html body" le gana a los selectores con ID de index.html.
+   ========================================================================= */
+
+:root {
+	--pcm-amber: #ffc107;
+	--pcm-cream: #f5e6c8;
+	--pcm-surface: rgba(16, 18, 28, 0.94);
+	--pcm-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+	--pcm-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---------- Superficie (sin glass: oscuro sólido; con glass: lo pone WebGlassFX) ---------- */
+html body .pcm-panel,
+html body .pcm-dialog,
+html body .news-reader__panel {
+	background: var(--pcm-surface);
+	border: 0;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--pcm-ring), 0 30px 80px -24px rgba(0, 0, 0, 0.85);
+	color: #f4f7fb;
+	font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+html[data-glass="on"] body .pcm-panel.wgfx,
+html[data-glass="on"] body .pcm-dialog.wgfx,
+html[data-glass="on"] body .news-reader__panel.wgfx {
+	background-color: var(--wgfx-tint);
+	box-shadow: inset 0 1px 0 0 var(--wgfx-highlight), 0 30px 80px -24px rgb(0 0 0 / 0.85);
+}
+
+/* Sin la línea de acento de color arriba (con glass, ::before es el borde con luz) */
+html:not([data-glass="on"]) body .pcm-panel::before,
+html:not([data-glass="on"]) body .pcm-dialog::before,
+html:not([data-glass="on"]) body .news-reader__panel::before {
+	display: none;
+}
+
+/* ---------- Cabecera común ---------- */
+html body .pcm-panel .sheet-header,
+html body .pcm-dialog .sheet-header,
+html body .news-reader__panel .sheet-header,
+html body #chat-window #chat-header {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 14px;
+	padding: 22px 22px 14px;
+	background: transparent;
+	border: 0;
+	flex-shrink: 0;
+}
+
+.pcm-ico {
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--pcm-amber);
+	background: rgba(255, 255, 255, 0.08);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.pcm-ico svg {
+	width: 20px;
+	height: 20px;
+}
+
+html body .pcm-panel .chat-meta,
+html body .pcm-dialog .chat-meta,
+html body .news-reader__panel .chat-meta,
+html body #chat-window #chat-header .chat-meta {
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+	box-shadow: none;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 3px;
+}
+
+html body .pcm-panel .chat-name,
+html body .pcm-dialog .chat-name,
+html body .news-reader__panel .chat-name,
+html body #chat-window #chat-header .chat-name {
+	font-family: 'Bodoni Moda', serif;
+	font-size: 1.6rem;
+	font-weight: 700;
+	line-height: 1.08;
+	letter-spacing: 0;
+	color: var(--pcm-cream);
+}
+
+html body .pcm-panel .sheet-status,
+html body .pcm-dialog .sheet-status,
+html body .news-reader__panel .sheet-status,
+html body #chat-window #chat-header .chat-status {
+	font-size: 0.8rem;
+	line-height: 1.35;
+	color: rgba(255, 255, 255, 0.62);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+	display: block;
+}
+
+/* Cerrar / volver / ampliar: círculos de 40px */
+html body .pcm-panel .sheet-close-btn,
+html body .pcm-panel .sheet-back-btn,
+html body .pcm-dialog .sheet-close-btn,
+html body .news-reader__panel .sheet-close-btn,
+html body #chat-window #chat-close-btn,
+html body #chat-window #chat-expand-btn {
+	position: static;
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	font-size: 0;
+	cursor: pointer;
+	background: rgba(255, 255, 255, 0.08);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+	transition: background 0.2s ease;
+}
+
+html body .pcm-panel .sheet-close-btn:hover,
+html body .pcm-panel .sheet-back-btn:hover,
+html body .pcm-dialog .sheet-close-btn:hover,
+html body .news-reader__panel .sheet-close-btn:hover,
+html body #chat-window #chat-close-btn:hover,
+html body #chat-window #chat-expand-btn:hover {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+html body .pcm-panel .sheet-close-btn svg,
+html body .pcm-dialog .sheet-close-btn svg,
+html body .news-reader__panel .sheet-close-btn svg,
+html body #chat-window #chat-close-btn svg {
+	width: 16px;
+	height: 16px;
+}
+
+html body #chat-window #chat-expand-btn svg {
+	width: 14px;
+	height: 14px;
+}
+
+html body #chat-window .chat-movie-tag {
+	display: none;
+}
+
+/* Cuerpo desplazable común */
+html body .pcm-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 4px 22px 22px;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+html body .pcm-body > * {
+	flex-shrink: 0;
+	margin: 0;
+}
+
+body.pcm-modal-open {
+	overflow: hidden;
+}
+
+/* ---------- Botones compartidos dentro de los modales ---------- */
+.pcm-body .pch-cta,
+.pcm-body .pcs-pill {
+	height: 48px;
+	padding: 0 22px;
+	font-size: 0.9rem;
+}
+
+/* =========================================================================
+   Escritorio
+   ========================================================================= */
+@media (min-width: 769px) {
+	/* --- Panel lateral --- */
+	html body .app-sheet.pcm-panel,
+	html body #chat-window.pcm-panel {
+		top: 16px;
+		right: 16px;
+		bottom: 16px;
+		left: auto;
+		width: 440px;
+		max-width: calc(100vw - 32px);
+		height: auto;
+		max-height: none;
+		border-radius: 30px;
+		opacity: 0;
+		transform-origin: right center;
+		transform: translateX(calc(100% + 32px));
+		transition: transform 0.42s var(--pcm-ease), opacity 0.25s ease;
+	}
+
+	html body .app-sheet.pcm-panel.active,
+	html body #chat-window.pcm-panel.visible {
+		opacity: 1;
+		transform: none;
+	}
+
+	html body #chat-window.pcm-panel.expanded {
+		width: min(720px, calc(100vw - 32px));
+		height: auto;
+	}
+
+	/* Favoritos se abre encima de Ajustes, como una subpágina */
+	html body .fav-search-sheet.pcm-panel {
+		right: 16px;
+		z-index: 9999;
+	}
+
+	/* --- Diálogo centrado --- */
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap {
+		position: fixed;
+		inset: 0;
+		z-index: 10050;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 24px;
+		box-sizing: border-box;
+		background: rgba(3, 5, 14, 0.55);
+		-webkit-backdrop-filter: blur(10px);
+		backdrop-filter: blur(10px);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+	}
+
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap.active {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transition-delay: 0s;
+	}
+
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap .pcm-dialog {
+		position: relative;
+		inset: auto;
+		top: auto;
+		right: auto;
+		bottom: auto;
+		left: auto;
+		width: min(760px, 100%);
+		max-width: 100%;
+		height: auto;
+		max-height: calc(100dvh - 48px);
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: 32px;
+		opacity: 0;
+		pointer-events: auto;
+		transform: translateY(16px) scale(0.98);
+		transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease;
+	}
+
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap.active .pcm-dialog {
+		opacity: 1;
+		transform: none;
+	}
+
+	html body .trivia-modal .pcm-dialog {
+		width: min(640px, 100%);
+	}
+
+	/* Noticias: mismo diálogo, centrado */
+	html body .news-reader {
+		align-items: center;
+		background: none;
+	}
+
+	html body .news-reader__panel {
+		height: min(860px, calc(100dvh - 48px));
+		border-radius: 32px;
+	}
+}
+
+/* Entre 769 y 1180 la barra inferior queda cerca: el panel se apoya por encima */
+@media (min-width: 769px) and (max-width: 1180px) {
+	html body .app-sheet.pcm-panel,
+	html body #chat-window.pcm-panel {
+		bottom: 96px;
+	}
+}
+
+/* =========================================================================
+   Móvil: hoja inferior con manija
+   ========================================================================= */
+@media (max-width: 768px) {
+	html body .app-sheet.pcm-panel,
+	html body #chat-window.pcm-panel,
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap .pcm-dialog {
+		position: fixed !important;
+		top: auto !important;
+		left: 8px !important;
+		right: 8px !important;
+		bottom: 8px !important;
+		width: auto !important;
+		max-width: none !important;
+		height: auto !important;
+		max-height: calc(100dvh - 64px) !important;
+		border-radius: 28px !important;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		opacity: 1;
+		transform: translateY(calc(100% + 24px));
+		transition: transform 0.38s var(--pcm-ease);
+	}
+
+	/* El chat necesita alto fijo para que la lista de mensajes ocupe el espacio */
+	html body #chat-window.pcm-panel {
+		height: calc(100dvh - 64px) !important;
+	}
+
+	html body .app-sheet.pcm-panel.active,
+	html body #chat-window.pcm-panel.visible,
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap.active .pcm-dialog {
+		transform: translateY(0);
+	}
+
+	html body .app-sheet.pcm-panel.sheet-dragging,
+	html body .pcm-dialog.sheet-dragging {
+		transition: none !important;
+	}
+
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap {
+		position: fixed;
+		inset: 0;
+		z-index: 10050;
+		display: block;
+		padding: 0;
+		background: rgba(3, 5, 14, 0.5);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.25s ease, visibility 0s linear 0.38s;
+	}
+
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap.active {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transition-delay: 0s;
+	}
+
+	html body .pcm-dialog .sheet-drag-handle,
+	html body .pcm-panel .sheet-drag-handle {
+		display: flex;
+		justify-content: center;
+		padding: 10px 0 0;
+		flex-shrink: 0;
+		touch-action: none;
+		cursor: grab;
+	}
+
+	html body .pcm-dialog .sheet-drag-handle span,
+	html body .pcm-panel .sheet-drag-handle span,
+	html body #chat-window #chat-drag-handle span {
+		width: 40px;
+		height: 5px;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.35);
+	}
+
+	html body #chat-window #chat-drag-handle {
+		padding: 10px 0 0;
+		background: transparent;
+	}
+
+	/* En la hoja el cerrar sigue visible: no todos saben deslizar */
+	html body .pcm-panel .sheet-close-btn,
+	html body .pcm-dialog .sheet-close-btn {
+		display: flex;
+	}
+
+	html body .pcm-panel .sheet-header,
+	html body .pcm-dialog .sheet-header,
+	html body .news-reader__panel .sheet-header,
+	html body #chat-window #chat-header {
+		padding: 10px 18px 12px;
+	}
+
+	html body .pcm-panel .chat-name,
+	html body .pcm-dialog .chat-name,
+	html body .news-reader__panel .chat-name,
+	html body #chat-window #chat-header .chat-name {
+		font-size: 1.4rem;
+	}
+
+	html body .pcm-body {
+		padding: 4px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+	}
+
+	html body .news-reader__panel {
+		border-radius: 28px 28px 0 0;
+	}
+}
+
+/* =========================================================================
+   Ajustes
+   ========================================================================= */
+.pcm-card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 18px;
+	border-radius: 22px;
+	background: rgba(255, 255, 255, 0.05);
+	box-shadow: var(--pcm-ring);
+}
+
+.pcm-card__title {
+	margin: 0;
+	font-size: 0.98rem;
+	font-weight: 700;
+	color: #fff;
+}
+
+html body .pcm-body .settings-section-title {
+	margin: 0 0 8px;
+	padding: 0;
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+html body .pcm-body .pcm-field {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* Controles segmentados como píldoras; la opción elegida en ámbar */
+html body .pcm-body .segmented-control {
+	padding: 4px;
+	gap: 2px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.28);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+html body .pcm-body .segmented-control .control-item,
+html body .pcm-body .segmented-control > button {
+	min-height: 36px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.75);
+	font: 700 0.82rem 'Space Grotesk', system-ui, sans-serif;
+	cursor: pointer;
+}
+
+html body .pcm-body .segmented-control .control-item:has(input[type="radio"]:checked),
+html body .pcm-body .segmented-control > button.active {
+	background: rgba(255, 193, 7, 0.9);
+	color: #14161d;
+	border: 0;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+html body .pcm-body .segmented-control .control-item:has(input:focus-visible) {
+	outline: 2px solid var(--pcm-amber);
+	outline-offset: 2px;
+}
+
+html body .pcm-body .settings-search-bar {
+	width: 100%;
+	height: 44px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.07);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+	border: 0;
+	color: rgba(255, 255, 255, 0.8);
+}
+
+html body .pcm-body .settings-favorites-list {
+	margin: 0;
+}
+
+html body .pcm-body .settings-favorites-empty {
+	margin: 0;
+	font-size: 0.8rem;
+	color: rgba(255, 255, 255, 0.55);
+}
+
+html body .pcm-body #download-backdrop-btn {
+	width: 100%;
+	height: 48px;
+	justify-content: center;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.08);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+	color: #fff;
+	font: 700 0.88rem 'Space Grotesk', system-ui, sans-serif;
+}
+
+/* Favoritos: el saludo grande se achica para que la búsqueda quede arriba */
+html body .fav-search-sheet .sheet-hero {
+	padding: 6px 0 4px;
+	text-align: left;
+	align-items: flex-start;
+}
+
+html body .fav-search-sheet .sheet-hero__question {
+	font-family: 'Bodoni Moda', serif;
+	font-size: 1.4rem;
+	color: #fff;
+}
+
+html body .fav-search-sheet .sheet-body {
+	padding: 4px 22px 22px;
+	gap: 14px;
+}
+
+/* =========================================================================
+   Ruleta
+   ========================================================================= */
+html body .roulette-modal-content .roulette-genre-selector {
+	display: block;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+.pcm-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.pcm-chip {
+	height: 36px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.07);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+	color: #fff;
+	font: 700 0.8rem 'Space Grotesk', system-ui, sans-serif;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
+
+.pcm-chip:hover {
+	background: rgba(255, 255, 255, 0.13);
+}
+
+.pcm-chip[aria-checked="true"] {
+	background: rgba(255, 193, 7, 0.9);
+	color: #14161d;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.pcm-chip:focus-visible {
+	outline: 2px solid var(--pcm-amber);
+	outline-offset: 2px;
+}
+
+html body .roulette-modal-content .roulette-wheel-container {
+	height: 216px;
+	margin: 0;
+	border: 0;
+	border-radius: 24px;
+	background: rgba(0, 0, 0, 0.28);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+html body .roulette-modal-content .roulette-track {
+	gap: 14px;
+	padding: 0 calc(50% - 60px);
+}
+
+html body .roulette-modal-content .roulette-item {
+	width: 120px;
+	height: 180px;
+	border-radius: 16px;
+	border: 0;
+	background: #232a3b;
+	opacity: 0.45;
+}
+
+html body .roulette-modal-content .roulette-item.active {
+	opacity: 1;
+	transform: scale(1.06);
+	box-shadow: 0 0 0 2px var(--pcm-amber), 0 20px 40px -12px rgba(255, 193, 7, 0.5);
+}
+
+html body .roulette-modal-content .roulette-item--preview:nth-child(odd) {
+	opacity: 0.35;
+}
+
+html body .roulette-modal-content .roulette-pointer::before,
+html body .roulette-modal-content .roulette-pointer::after {
+	border-top-color: var(--pcm-amber);
+	border-bottom-color: var(--pcm-amber);
+}
+
+/* Resultado */
+html body .roulette-modal-content .roulette-winner-card {
+	margin: 0;
+	padding: 16px;
+	gap: 16px;
+	border: 0;
+	border-radius: 22px;
+	background: rgba(255, 255, 255, 0.05);
+	box-shadow: var(--pcm-ring);
+	align-items: center;
+}
+
+html body .roulette-modal-content .roulette-winner-poster {
+	width: 92px;
+	height: 138px;
+	border-radius: 14px;
+	background: #232a3b;
+}
+
+.roulette-winner-info {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.roulette-winner-kicker {
+	margin: 0;
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--pcm-amber);
+}
+
+html body .roulette-winner-title {
+	margin: 0;
+	font-family: 'Bodoni Moda', serif;
+	font-size: 1.6rem;
+	line-height: 1.1;
+	color: var(--pcm-cream);
+}
+
+html body .roulette-winner-rating {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 6px;
+	font-size: 0.82rem;
+	color: rgba(255, 255, 255, 0.72);
+}
+
+html body .roulette-winner-synopsis {
+	margin: 0;
+	font-size: 0.84rem;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.72);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.roulette-winner-actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 6px;
+}
+
+html body .roulette-winner-actions .pch-cta,
+html body .roulette-winner-actions .pcs-pill {
+	height: 44px;
+	padding: 0 20px;
+	border-radius: 999px;
+	font-size: 0.86rem;
+}
+
+html body .roulette-winner-actions .pcs-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: rgba(255, 255, 255, 0.08);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.roulette-winner-actions svg {
+	width: 13px;
+	height: 13px;
+}
+
+/* Girar: ámbar antes del resultado; después, secundario (la acción es Ver ficha) */
+html body .roulette-modal-content .roulette-spin-btn {
+	width: auto;
+	min-width: 240px;
+	height: 52px;
+	align-self: center;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 0 28px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 193, 7, 0.9);
+	color: #14161d;
+	font: 700 0.95rem 'Space Grotesk', system-ui, sans-serif;
+	letter-spacing: 0;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 12px 28px -12px rgba(255, 193, 7, 0.6);
+}
+
+html body .roulette-modal-content .roulette-winner-card.active ~ .roulette-spin-btn {
+	background: rgba(255, 255, 255, 0.08);
+	color: #fff;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html body .roulette-modal-content .roulette-spin-btn:disabled {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.pcm-btn-ico svg {
+	width: 18px;
+	height: 18px;
+	display: block;
+}
+
+@media (max-width: 768px) {
+	.pcm-chips {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+		margin: 0 -18px;
+		padding: 0 18px;
+	}
+
+	.pcm-chip {
+		flex: 0 0 auto;
+		height: 44px;
+		padding: 0 16px;
+	}
+
+	html body .roulette-modal-content .roulette-wheel-container {
+		height: 190px;
+	}
+
+	html body .roulette-modal-content .roulette-item {
+		width: 104px;
+		height: 156px;
+	}
+
+	html body .roulette-modal-content .roulette-track {
+		padding: 0 calc(50% - 52px);
+	}
+
+	html body .roulette-modal-content .roulette-winner-poster {
+		width: 72px;
+		height: 108px;
+	}
+
+	html body .roulette-winner-title {
+		font-size: 1.3rem;
+	}
+
+	html body .roulette-modal-content .roulette-spin-btn {
+		width: 100%;
+	}
+
+	.roulette-winner-actions .pch-cta {
+		flex: 1;
+	}
+}
+
+/* =========================================================================
+   Trivia
+   ========================================================================= */
+html body .trivia-modal-content .trivia-score-badge {
+	flex: 0 0 auto;
+	height: 36px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 999px;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: rgba(255, 193, 7, 0.12);
+	box-shadow: inset 0 0 0 1px rgba(255, 193, 7, 0.35);
+	color: var(--pcm-amber);
+	font-size: 0.82rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+html body .trivia-modal-content .trivia-tabs {
+	width: 240px;
+	margin: 0;
+}
+
+html body .trivia-modal-content .trivia-tabs > button {
+	flex: 1;
+}
+
+html body .trivia-modal-content .trivia-body {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 0;
+	margin: 0;
+}
+
+.trivia-loading {
+	margin: 0;
+	padding: 30px 0;
+	text-align: center;
+	color: rgba(255, 255, 255, 0.65);
+}
+
+.trivia-progress {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.trivia-progress__meta {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.78rem;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+.trivia-progress__bar {
+	display: flex;
+	gap: 6px;
+}
+
+.trivia-progress__bar span {
+	flex: 1;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.14);
+}
+
+.trivia-progress__bar span.is-done {
+	background: var(--pcm-amber);
+}
+
+.trivia-progress__bar span.is-current {
+	background: rgba(255, 193, 7, 0.5);
+}
+
+html body .trivia-modal-content .trivia-question-box {
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.trivia-question {
+	margin: 0;
+	font-family: 'Bodoni Moda', serif;
+	font-size: 1.6rem;
+	line-height: 1.2;
+	font-weight: 700;
+	color: #fff;
+}
+
+.trivia-quote {
+	margin: 0;
+	padding: 2px 0 2px 14px;
+	border-left: 3px solid var(--pcm-amber);
+	font-size: 0.9rem;
+	line-height: 1.55;
+	font-style: italic;
+	color: rgba(255, 255, 255, 0.8);
+}
+
+html body .trivia-modal-content .trivia-answers-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+}
+
+html body .trivia-modal-content .trivia-answer-btn {
+	min-height: 58px;
+	padding: 10px 16px;
+	border: 0;
+	border-radius: 18px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	text-align: left;
+	background: rgba(255, 255, 255, 0.07);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+	color: #fff;
+	font: 600 0.95rem 'Space Grotesk', system-ui, sans-serif;
+	cursor: pointer;
+	transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+html body .trivia-modal-content .trivia-answer-btn:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.13);
+}
+
+html body .trivia-modal-content .trivia-answer-btn:disabled {
+	cursor: default;
+	opacity: 1;
+}
+
+.trivia-answer-letter {
+	flex: 0 0 30px;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(255, 255, 255, 0.12);
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.trivia-answer-text {
+	flex: 1;
+	min-width: 0;
+}
+
+.trivia-answer-note {
+	flex: 0 0 auto;
+	font-size: 0.78rem;
+	font-weight: 700;
+}
+
+html body .trivia-modal-content .trivia-answer-btn.correct {
+	background: rgba(74, 222, 128, 0.2);
+	box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.85);
+	color: #fff;
+}
+
+html body .trivia-modal-content .trivia-answer-btn.correct .trivia-answer-note {
+	color: #4ade80;
+}
+
+html body .trivia-modal-content .trivia-answer-btn.wrong {
+	background: rgba(248, 113, 113, 0.18);
+	box-shadow: inset 0 0 0 1.5px rgba(248, 113, 113, 0.8);
+	color: #fff;
+}
+
+html body .trivia-modal-content .trivia-answer-btn.wrong .trivia-answer-note {
+	color: #f87171;
+}
+
+.trivia-result {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 18px 0 6px;
+	text-align: center;
+}
+
+.trivia-result__kicker {
+	margin: 0;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--pcm-amber);
+}
+
+.trivia-result__score {
+	margin: 0;
+	font-family: 'Bodoni Moda', serif;
+	font-size: 3.2rem;
+	line-height: 1;
+	color: var(--pcm-cream);
+}
+
+.trivia-result__score span {
+	font-size: 1.4rem;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+.trivia-result__text {
+	margin: 0;
+	max-width: 380px;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.75);
+}
+
+.trivia-result__actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+html body .trivia-result__actions .pcs-pill {
+	background: rgba(255, 255, 255, 0.08);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Temas */
+html body .trivia-modal-content .trivia-store-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+html body .trivia-modal-content .trivia-store-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 16px;
+	border: 0;
+	border-radius: 18px;
+	background: rgba(255, 255, 255, 0.05);
+	box-shadow: var(--pcm-ring);
+}
+
+html body .trivia-modal-content .store-item-action {
+	height: 38px;
+	min-width: 96px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.08);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+	color: #fff;
+	font: 700 0.8rem 'Space Grotesk', system-ui, sans-serif;
+	cursor: pointer;
+}
+
+html body .trivia-modal-content .store-item-action.buy-theme-btn {
+	color: var(--pcm-amber);
+}
+
+html body .trivia-modal-content .store-item-action.active-theme {
+	background: rgba(255, 193, 7, 0.9);
+	color: #14161d;
+	box-shadow: none;
+}
+
+@media (max-width: 768px) {
+	.trivia-question {
+		font-size: 1.3rem;
+	}
+
+	html body .trivia-modal-content .trivia-score-label {
+		display: none;
+	}
+
+	html body .trivia-modal-content .trivia-tabs {
+		width: 100%;
+	}
+}
+
+/* =========================================================================
+   CineBot
+   ========================================================================= */
+html body #chat-window #chat-tabs {
+	gap: 8px;
+	padding: 0 22px 12px;
+	background: none;
+	border: 0;
+}
+
+html body #chat-window .chat-tab {
+	height: 34px;
+	max-width: 220px;
+	padding: 0 10px 0 14px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.07);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+	color: #fff;
+	font-size: 0.78rem;
+	font-weight: 600;
+}
+
+html body #chat-window .chat-tab.active {
+	background: rgba(255, 193, 7, 0.9);
+	color: #14161d;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+html body #chat-window .chat-tab.active .chat-tab-close {
+	color: #14161d;
+	background: rgba(0, 0, 0, 0.12);
+}
+
+html body #chat-window #chat-hero {
+	padding: 18px 22px 8px;
+	background: none;
+}
+
+html body #chat-window .chat-hero__card {
+	background: rgba(255, 255, 255, 0.05);
+	border: 0;
+	box-shadow: var(--pcm-ring);
+	border-radius: 22px;
+}
+
+html body #chat-window .chat-hero__question {
+	font-family: 'Bodoni Moda', serif;
+	color: var(--pcm-cream);
+}
+
+html body #chat-window #chat-messages {
+	padding: 12px 22px;
+}
+
+html body #chat-window .chat-msg {
+	font-size: 0.9rem;
+	padding: 12px 15px;
+}
+
+html body #chat-window .chat-msg.bot {
+	background: rgba(255, 255, 255, 0.06);
+	border: 0;
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+	border-radius: 20px 20px 20px 6px;
+}
+
+html body #chat-window .chat-msg.user {
+	background: rgba(255, 193, 7, 0.9);
+	color: #14161d;
+	font-weight: 600;
+	border-radius: 20px 20px 6px 20px;
+}
+
+html body #chat-window .chat-quick-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 0 22px 12px;
+	overflow: visible;
+}
+
+html body #chat-window .chat-quick-action-btn {
+	height: 34px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.07);
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+	color: #fff;
+	font-size: 0.78rem;
+	font-weight: 600;
+}
+
+html body #chat-window .chat-quick-action-btn:hover {
+	background: rgba(255, 255, 255, 0.14);
+	color: #fff;
+	transform: none;
+}
+
+html body #chat-window #chat-input-area {
+	padding: 0 16px 16px;
+	background: none;
+	border: 0;
+}
+
+html body #chat-window .chat-composer {
+	border-radius: 26px;
+	background: rgba(255, 255, 255, 0.07);
+	border: 0;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html body #chat-window #chat-send-btn:not(:disabled) {
+	background: rgba(255, 193, 7, 0.9);
+	color: #14161d;
+}
+
+@media (max-width: 768px) {
+	html body #chat-window #chat-tabs,
+	html body #chat-window .chat-quick-actions {
+		padding-left: 18px;
+		padding-right: 18px;
+	}
+
+	html body #chat-window .chat-quick-actions {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	html body #chat-window .chat-quick-action-btn {
+		flex: 0 0 auto;
+		height: 40px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap,
+	html body div.pcm-dialog-wrap.pcm-dialog-wrap .pcm-dialog {
+		transition: none;
+	}
+}
+
+/* Favoritos tapa a Ajustes: casi opaco, para que no se vea el panel de abajo a través */
+html body .fav-search-sheet.pcm-panel,
+html[data-glass="on"] body .fav-search-sheet.pcm-panel.wgfx {
+	--wgfx-tint: rgb(14 16 26 / 0.97);
+	background-color: rgb(14 16 26 / 0.97);
+}
+
+html body .fav-search-sheet .sheet-hero__greeting {
+	text-align: left;
+	font-size: 0.8rem;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+html body .trivia-modal-content .trivia-question-box,
+html body .trivia-modal-content .trivia-question {
+	text-align: left;
+}
+
+/* Noticias: es para leer, así que el panel va casi opaco y el fondo desenfocado */
+html body .news-reader__panel,
+html[data-glass="on"] body .news-reader__panel.wgfx {
+	--wgfx-tint: rgb(14 16 26 / 0.96);
+	background-color: rgb(14 16 26 / 0.96);
+}
+
+html body .news-reader__backdrop {
+	background: rgba(3, 5, 14, 0.6);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+
+/* CineBot en móvil: sin manija ni botón de expandir (la hoja ya ocupa casi toda la pantalla) */
+@media (max-width: 768px) {
+	html body #chat-window #chat-drag-handle,
+	html body #chat-window #chat-expand-btn {
+		display: none !important;
+	}
+
+	html body #chat-window #chat-header {
+		padding-top: 18px;
+	}
+}
+
+/* =========================================================================
+   Ajustes → Cuenta (Scripts/cuenta.js)
+   ========================================================================= */
+.pcc {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.pcc-text {
+	margin: 0;
+	font-size: 0.85rem;
+	line-height: 1.5;
+	color: rgb(255 255 255 / 0.72);
+}
+
+/* Botón de Google: píldora de vidrio con la "G" en un círculo blanco */
+.pcc-google {
+	position: relative;
+	width: 100%;
+	height: 54px;
+	padding: 0 18px 0 7px;
+	border: 0;
+	border-radius: 999px;
+	background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 14px 30px -14px rgb(0 0 0 / 0.8);
+	color: #fff;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	cursor: pointer;
+	transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.pcc-google__g {
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.6);
+}
+
+.pcc-google__g svg {
+	width: 20px;
+	height: 20px;
+}
+
+.pcc-google__label {
+	flex: 1;
+	text-align: left;
+}
+
+.pcc-google__chev {
+	flex: 0 0 auto;
+	opacity: 0.6;
+	transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.pcc-google:hover {
+	background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.1));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(255 193 7 / 0.55), 0 16px 34px -14px rgb(0 0 0 / 0.85);
+}
+
+.pcc-google:hover .pcc-google__chev {
+	opacity: 1;
+	transform: translateX(3px);
+}
+
+.pcc-google:active {
+	transform: scale(0.98);
+}
+
+.pcc-google:focus-visible {
+	outline: 2px solid #ffc107;
+	outline-offset: 3px;
+}
+
+.pcc-google:disabled {
+	cursor: progress;
+	opacity: 0.75;
+}
+
+.pcc-error {
+	margin: 0;
+	font-size: 0.8rem;
+	color: #fca5a5;
+}
+
+.pcc-user {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.pcc-avatar {
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: #232a3b;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	color: #fff;
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+
+.pcc-avatar img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.pcc-who {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.pcc-name {
+	font-size: 0.95rem;
+	font-weight: 700;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pcc-mail {
+	font-size: 0.78rem;
+	color: rgb(255 255 255 / 0.6);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+html body .pcc .pcc-out {
+	flex: 0 0 auto;
+	height: 40px;
+	padding: 0 14px;
+	font-size: 0.8rem;
+	background: rgb(255 255 255 / 0.08);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.pcc-status {
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.78rem;
+	color: rgb(255 255 255 / 0.65);
+}
+
+.pcc-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #4ade80;
+	flex: 0 0 auto;
+}
+
+.pcc-status--syncing .pcc-dot {
+	background: #ffc107;
+	animation: pcc-pulse 1s ease-in-out infinite;
+}
+
+.pcc-status--error .pcc-dot,
+.pcc-status--offline .pcc-dot {
+	background: #f87171;
+}
+
+@keyframes pcc-pulse {
+	50% { opacity: 0.35; }
+}
+
+/* ---------- Aviso de inicio de sesión al entrar ---------- */
+.pcc-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 4000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.pcc-modal__scrim {
+	position: absolute;
+	inset: 0;
+	background: rgb(3 5 14 / 0.6);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+
+.pcc-modal__panel {
+	position: relative;
+	width: min(100%, 420px);
+	padding: 30px 26px 22px;
+	box-sizing: border-box;
+	border-radius: 32px;
+	background: rgb(16 18 28 / 0.82);
+	backdrop-filter: blur(30px) saturate(170%);
+	-webkit-backdrop-filter: blur(30px) saturate(170%);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 40px 90px -30px rgb(0 0 0 / 0.95);
+	color: #f4f7fb;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	text-align: center;
+	opacity: 0;
+	transform: translateY(16px) scale(0.97);
+	transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.pcc-modal.is-open .pcc-modal__scrim,
+.pcc-modal.is-open .pcc-modal__panel {
+	opacity: 1;
+}
+
+.pcc-modal.is-open .pcc-modal__panel {
+	transform: none;
+}
+
+.pcc-modal__close {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	width: 40px;
+	height: 40px;
+	border: 0;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 0.08);
+	color: rgb(255 255 255 / 0.8);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+.pcc-modal__close:hover {
+	background: rgb(255 255 255 / 0.16);
+	color: #fff;
+}
+
+.pcc-modal__ico {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffc107;
+	background: rgb(255 193 7 / 0.12);
+	box-shadow: inset 0 0 0 1px rgb(255 193 7 / 0.35), 0 0 40px -6px rgb(255 193 7 / 0.45);
+	margin-bottom: 2px;
+}
+
+.pcc-modal__title {
+	margin: 0;
+	font-family: 'Bodoni Moda', serif;
+	font-size: 1.75rem;
+	font-weight: 700;
+	line-height: 1.15;
+	color: var(--pc-cream, #f5e6c8);
+}
+
+.pcc-modal__text {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	color: rgb(255 255 255 / 0.72);
+}
+
+.pcc-perks {
+	list-style: none;
+	margin: 4px 0 8px;
+	padding: 14px 16px;
+	width: 100%;
+	box-sizing: border-box;
+	border-radius: 20px;
+	background: rgb(255 255 255 / 0.05);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	text-align: left;
+	font-size: 0.86rem;
+	color: rgb(255 255 255 / 0.85);
+}
+
+.pcc-perks li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.pcc-perks span {
+	flex: 0 0 26px;
+	height: 26px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.8rem;
+	color: #ffc107;
+	background: rgb(255 193 7 / 0.12);
+}
+
+.pcc-later {
+	width: 100%;
+	height: 46px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: rgb(255 255 255 / 0.75);
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.pcc-later:hover {
+	background: rgb(255 255 255 / 0.07);
+	color: #fff;
+}
+
+.pcc-fine {
+	margin: 2px 0 0;
+	font-size: 0.74rem;
+	line-height: 1.5;
+	color: rgb(255 255 255 / 0.5);
+}
+
+.pcc-never {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: rgb(255 255 255 / 0.7);
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+
+@media (max-width: 768px) {
+	.pcc-modal {
+		align-items: flex-end;
+		padding: 8px;
+	}
+
+	.pcc-modal__panel {
+		width: 100%;
+		border-radius: 30px;
+		padding: 26px 18px max(18px, env(safe-area-inset-bottom));
+		transform: translateY(100%);
+		transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+	}
+
+	.pcc-modal__title {
+		font-size: 1.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pcc-modal__panel,
+	.pcc-modal__scrim {
+		transition: opacity 0.2s ease;
+		transform: none;
+	}
+}
+
+/* Sin manijas de arrastre en los modales: se cierran con la X, tocando afuera o con "atrás" */
+html body .sheet-drag-handle,
+html body .pcm-dialog .sheet-drag-handle,
+html body .pcm-panel .sheet-drag-handle,
+html body #chat-window #chat-drag-handle {
+	display: none !important;
+}
+
+/* =========================================================================
+   Ajustes → Instalar (app y addon de Stremio)
+   ========================================================================= */
+.pci-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.pci-icon {
+	flex: 0 0 42px;
+	height: 42px;
+	display: grid;
+	place-items: center;
+	border-radius: 13px;
+	background: rgba(255, 193, 7, 0.16);
+	color: #ffc107;
+}
+
+.pci-icon svg {
+	width: 21px;
+	height: 21px;
+}
+
+.pci-icon--stremio {
+	background: rgba(123, 91, 245, 0.22);
+	color: #b9a6ff;
+}
+
+.pci-text {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+
+.pci-text strong {
+	font-size: 0.9rem;
+	color: #fff;
+}
+
+.pci-text span {
+	font-size: 0.76rem;
+	line-height: 1.35;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+.pci-btn {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 92px;
+	height: 40px;
+	padding: 0 16px;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 999px;
+	background: #ffc107;
+	color: #111;
+	font: inherit;
+	font-size: 0.82rem;
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+.pci-btn:hover {
+	filter: brightness(1.08);
+}
+
+.pci-btn:active {
+	transform: scale(0.96);
+}
+
+.pci-btn--stremio {
+	background: #7b5bf5;
+	color: #fff;
+}
+
+.pci-btn.is-done,
+.pci-btn:disabled {
+	background: rgba(255, 255, 255, 0.1);
+	color: rgba(255, 255, 255, 0.7);
+	cursor: default;
+	filter: none;
+	transform: none;
+}
+
+.pci-steps {
+	margin: -4px 0 0 54px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.06);
+	font-size: 0.78rem;
+	line-height: 1.45;
+	color: rgba(255, 255, 255, 0.8);
+}
+
+.pci-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	margin: -6px 0 0 54px;
+}
+
+.pci-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: 0.76rem;
+	font-weight: 600;
+	color: #b9a6ff;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.pci-link:hover {
+	text-decoration: underline;
+}
+
+.pci-link.is-done {
+	color: #7ee2a8;
+}

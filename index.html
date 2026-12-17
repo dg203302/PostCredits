@@ -9,7 +9,18 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/Styles/Dash.css">
+    <link rel="stylesheet" href="/Styles/Dash.css?v=20261217u">
+    <link rel="stylesheet" href="/Styles/anuncio_fijo.css?v=20261217u">
+    <link rel="stylesheet" href="/Styles/detail.css?v=20261217u">
+    <link rel="stylesheet" href="/Styles/sections.css?v=20261217u">
+    <link rel="stylesheet" href="/Styles/search.css?v=20261217u">
+    <link rel="stylesheet" href="/Styles/glass.css?v=20261217u">
+    <link rel="stylesheet" href="/Styles/modals.css?v=20261217u">
+    <script src="/Scripts/locale.js?v=20261217u"></script>
+    <script>
+        // Modo glass (WebGlassFX): se marca antes de pintar para evitar un parpadeo
+        try { document.documentElement.dataset.glass = localStorage.getItem('pc-glass') === 'off' ? 'off' : 'on'; } catch (e) { }
+    </script>
     <style>
         /* ===== CHATBOT WIDGET ===== */
         /* All accent colors use CSS vars set by backdrop color extractor */
@@ -656,6 +667,12 @@
                 cursor: grabbing;
             }
 
+            #chat-header {
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
             #chat-drag-handle span {
                 width: 48px;
                 height: 5px;
@@ -1029,7 +1046,11 @@
         }
     </style>
     <link rel="icon" type="image/png" href="/Icons/movie roll.png" sizes="32x32">
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0b0d14" />
+    <link rel="apple-touch-icon" href="/Icons/manifest-icon-192.maskable.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="PostCredits" />
     <title>PostCredits</title>
 </head>
 
@@ -1039,7 +1060,7 @@
         <div class="color-overlay"></div>
         <div class="current-backdrop-info" id="backdrop-info">
             <div class="backdrop-title-row">
-                <span class="label" id="backdrop-label">Now Showing</span>
+                <span class="label" id="backdrop-label">En cines</span>
                 <span class="title" id="backdrop-title"></span>
             </div>
         </div>
@@ -1050,16 +1071,52 @@
         </div>
         <!-- Salir de pantalla completa: los controles del fondo viven dentro del hero y
              <main> se oculta en ese modo, así que este botón es la vía de vuelta. -->
-        <button type="button" class="fullscreen-exit-btn" id="fullscreen-exit-btn" title="Salir de pantalla completa"
-            aria-label="Salir de pantalla completa">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path
-                    d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-                <circle cx="12" cy="12" r="3" />
-                <line x1="3" y1="3" x2="21" y2="21" />
-            </svg>
+        <button type="button" class="fullscreen-exit-btn" id="fullscreen-exit-btn" aria-label="Salir de la vista del fondo (Esc)">
+            <svg class="pcf-exit-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+            <span>Salir</span><kbd class="pcf-kbd">Esc</kbd>
         </button>
+
+        <!-- Ver fondo: barra de controles (vive fuera de <main>, que se oculta en este modo) -->
+        <section class="pcf" id="pcf" aria-label="Controles del fondo">
+            <div class="pcf__top">
+                <div class="pcf__info">
+                    <p class="pcf__kicker" id="pcf-kicker"></p>
+                    <h2 class="pcf__title" id="pcf-title"></h2>
+                    <p class="pcf__meta" id="pcf-meta"></p>
+                </div>
+                <div class="pcf__controls">
+                    <button type="button" class="pcf-btn" data-pcf="prev" aria-label="Fondo anterior (←)" title="Fondo anterior (←)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg></button>
+                    <button type="button" class="pcf-btn" data-pcf="pause" id="pcf-pause" aria-label="Pausar (Espacio)" title="Pausar (Espacio)">
+                        <svg class="pcf-ico-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+                        <svg class="pcf-ico-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path></svg>
+                    </button>
+                    <button type="button" class="pcf-btn" data-pcf="next" aria-label="Fondo siguiente (→)" title="Fondo siguiente (→)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></button>
+                    <span class="pcf__sep" aria-hidden="true"></span>
+                    <div class="pcf__extra" id="pcf-extra">
+                        <button type="button" class="pcf-btn" data-pcf="fav" id="pcf-fav" aria-pressed="false" aria-label="Agregar a Mis favoritos" title="Agregar a Mis favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"></path></svg><span class="pcf-btn__label">Favorito</span></button>
+                        <button type="button" class="pcf-btn" data-pcf="download" id="pcf-download" aria-label="Descargar el fondo" title="Descargar el fondo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span class="pcf-btn__label">Descargar</span></button>
+                        <button type="button" class="pcs-pill pcf-trailer" data-pcf="trailer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path></svg>Tráiler</button>
+                    </div>
+                    <button type="button" class="pch-cta pcf-detail" data-pcf="detail">Ver ficha</button>
+                    <button type="button" class="pcf-btn pcf-more" data-pcf="more" id="pcf-more" aria-expanded="false" aria-controls="pcf-extra" aria-label="Más opciones">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="pcf__progress">
+                <div class="pcf-bar" aria-hidden="true"><span id="pcf-bar-fill"></span></div>
+                <span class="pcf__left" id="pcf-left" aria-live="off"></span>
+            </div>
+            <p class="pcf__hint">← → cambiar fondo · Espacio pausar · Esc salir</p>
+            <p class="pcf__hint pcf__hint--touch">Deslizá para cambiar · tocá la imagen para ocultar todo</p>
+        </section>
+
+        <!-- Modo inmersivo: lo único que queda cuando se ocultan los controles -->
+        <div class="pcf-mini" aria-hidden="true">
+            <span class="pcf-mini__title" id="pcf-mini-title"></span>
+            <span class="pcf-mini__hint">Mové el mouse o tocá una tecla para ver los controles</span>
+        </div>
+        <div class="pcf-line" aria-hidden="true"><span id="pcf-line-fill"></span></div>
 
         <div class="app-topbar" id="app-topbar">
             <button type="button" class="app-topbar-back-btn" id="app-topbar-back-btn" title="Volver">
@@ -1069,108 +1126,230 @@
                     <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
             </button>
-            <div class="search-wrapper app-topbar-search-wrapper">
-                <form class="search-bar" data-search-form id="search-form">
-                    <input id="search-query" class="search-bar__input" name="query" type="search"
-                        placeholder="Search for movies, TV shows, or people..." autocomplete="off" spellcheck="false"
-                        data-search-input>
-                </form>
-                <div class="search-history-dropdown" id="search-history-container"></div>
+            <!-- Header: barra de búsqueda y banner (mismo anuncio que TrAIner) en una sola tarjeta.
+                 Scripts/anuncio_fijo.js escala el banner y publica el alto del header. -->
+            <div class="app-header-card" id="app-header-card">
+                <div class="search-wrapper app-topbar-search-wrapper">
+                    <form class="search-bar" data-search-form id="search-form">
+                        <input id="search-query" class="search-bar__input" name="query" type="search"
+                            placeholder="Buscá películas, series o personas" autocomplete="off" spellcheck="false"
+                            data-search-input>
+                    </form>
+                    <button type="button" class="pcq-cancel" id="pcq-cancel">Cancelar</button>
+                    <div class="search-history-dropdown pcq-drop" id="search-history-container"></div>
+                </div>
+                <section class="pt-ad-container" aria-label="Espacio publicitario">
+                    <div class="pt-ad-slot-wrapper">
+                        <script>
+                            atOptions = {
+                                'key': '20fd356d9c7b90b05c268f07099b182f',
+                                'format': 'iframe',
+                                'height': 90,
+                                'width': 728,
+                                'params': {}
+                            };
+                        </script>
+                        <script src="https://www.highrevenueformat.com/20fd356d9c7b90b05c268f07099b182f/invoke.js"></script>
+                    </div>
+                </section>
             </div>
+            <!-- Ajustes del fondo fuera de Inicio: botón flotante, separado de la tarjeta de búsqueda.
+                 Usa la misma acción que el botón del hero (data-backdrop-action, en Main.js). -->
+            <button type="button" class="app-topbar-settings-btn" data-backdrop-action="settings"
+                title="Backdrop settings" aria-label="Backdrop settings" aria-expanded="false"
+                aria-controls="backdrop-settings-menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="6" x2="20" y2="6"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="18" x2="20" y2="18"></line>
+                    <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
+                    <circle cx="15" cy="12" r="2" fill="currentColor"></circle>
+                    <circle cx="7" cy="18" r="2" fill="currentColor"></circle>
+                </svg>
+            </button>
         </div>
 
         <main aria-label="Main content" id="main-content">
             <div class="tab-viewport" id="tab-viewport">
                 <section class="tab-panel tab-panel--home" data-tab="home" id="tab-panel-home">
-                    <header class="hero-header" data-header>
-                        <div class="hero-header__glow" aria-hidden="true"></div>
-                        <div class="hero-header__content">
-                            <div class="hero-header__title-wrapper">
-                                <h1 class="hero-header__title">
-                                    <span>Post</span>
-                                    <span>Credits</span>
-                                </h1>
-                                <p class="hero-header__now" id="hero-now">
-                                    <span class="hero-header__now-label" id="hero-now-label">Now Showing</span>
-                                    <span class="hero-header__now-title" id="hero-now-title"></span>
-                                </p>
+                    <!-- Inicio: la película del fondo es contenido (datos + Ver ficha / Tráiler), con
+                         herramientas con nombre y atajos a las secciones. Se llena desde Main.js. -->
+                    <header class="pch" data-header>
+                        <h1 class="pch-brand"><span>Post</span> <span>Credits</span></h1>
+
+                        <div class="pch-now" id="hero-now" aria-live="polite">
+                            <p class="pch-kicker">Ahora en el fondo · <span id="hero-now-label">En cines</span></p>
+                            <h2 class="pch-title">
+                                <button type="button" class="pch-title__btn" id="hero-now-title" data-home-action="detail"></button>
+                            </h2>
+                            <p class="pch-meta" id="hero-now-meta"></p>
+                            <p class="pch-overview" id="hero-now-overview"></p>
+                            <div class="pch-actions">
+                                <button type="button" class="pch-cta" data-home-action="detail" disabled>Ver ficha</button>
+                                <button type="button" class="pch-btn pch-btn--trailer" data-home-action="trailer" disabled>
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                                    Tráiler
+                                </button>
                             </div>
-                            <!-- Los botones se generan en Main.js (renderBackdropControls) para que existan
-                                 también cuando restoreHome() reconstruye Inicio. -->
-                            <div class="backdrop-controls" data-backdrop-controls role="toolbar"
-                                aria-label="Backdrop controls"></div>
+                            <div class="pch-pager">
+                                <button type="button" class="pch-arrow" data-home-action="prev" aria-label="Fondo anterior">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                                </button>
+                                <div class="pch-dots" id="hero-dots" role="group" aria-label="Fondos"></div>
+                                <button type="button" class="pch-arrow" data-home-action="next" aria-label="Fondo siguiente">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <nav class="pch-shortcuts" aria-label="Atajos">
+                            <button type="button" class="pch-shortcut" data-shortcut="now">
+                                <span class="pch-shortcut__thumb" id="shortcut-thumb-now"></span>
+                                <span class="pch-shortcut__text">
+                                    <span class="pch-shortcut__title">En cines</span>
+                                    <span class="pch-shortcut__sub" id="shortcut-sub-now">Cargando…</span>
+                                </span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                            <button type="button" class="pch-shortcut" data-shortcut="trailers">
+                                <span class="pch-shortcut__thumb" id="shortcut-thumb-trailers"></span>
+                                <span class="pch-shortcut__text">
+                                    <span class="pch-shortcut__title">Tráileres nuevos</span>
+                                    <span class="pch-shortcut__sub" id="shortcut-sub-trailers">Cargando…</span>
+                                </span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                            <button type="button" class="pch-shortcut" data-shortcut="series">
+                                <span class="pch-shortcut__thumb" id="shortcut-thumb-series"></span>
+                                <span class="pch-shortcut__text">
+                                    <span class="pch-shortcut__title">Series de la semana</span>
+                                    <span class="pch-shortcut__sub" id="shortcut-sub-series">Cargando…</span>
+                                </span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                        </nav>
+
+                        <!-- Los botones se generan en Main.js (renderBackdropControls).
+                             En escritorio el envoltorio no existe a efectos de diseño (display: contents);
+                             en móvil la columna pasa a ser un menú desplegable que abre la píldora. -->
+                        <div class="pch-tools-wrap" id="pch-tools-wrap">
+                            <button type="button" class="pch-tools-toggle" id="pch-tools-toggle"
+                                aria-expanded="false" aria-controls="pch-tools-menu">
+                                <span class="pch-tools-toggle__icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="2"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="2"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="2"></rect></svg>
+                                </span>
+                                <span class="pch-tools-toggle__label">Herramientas</span>
+                                <span class="pch-tools-toggle__hint" aria-hidden="true">Ruleta · Trivia · Fondo · Ajustes</span>
+                                <svg class="pch-tools-toggle__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"></polyline></svg>
+                            </button>
+                            <div class="backdrop-controls pch-tools" id="pch-tools-menu" data-backdrop-controls role="toolbar"
+                                aria-label="Herramientas del fondo"></div>
                         </div>
                     </header>
-
-                    <details class="explore-more-toggle" id="explore-more-toggle">
-                        <summary class="explore-more-btn">Saber más</summary>
-                        <section class="links-section links-section--home">
-                            <div class="links-grid">
-                                <a href="https://www.themoviedb.org/" target="_blank" class="external-link tmdb"
-                                    title="The Movie Database">
-                                    <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"
-                                        alt="TMDB">
-                                </a>
-                                <a href="https://letterboxd.com/" target="_blank" class="external-link letterboxd"
-                                    title="Letterboxd">
-                                    <img src="https://a.ltrbxd.com/logos/letterboxd-logo-h-neg-rgb-1000px.png"
-                                        alt="Letterboxd">
-                                </a>
-                                <a href="https://www.imdb.com/" target="_blank" class="external-link imdb" title="IMDb">
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg"
-                                        alt="IMDb">
-                                </a>
-                                <a href="https://www.rottentomatoes.com/" target="_blank" class="external-link rotten"
-                                    title="Rotten Tomatoes">
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Rotten_Tomatoes.svg"
-                                        alt="Rotten Tomatoes">
-                                </a>
-                            </div>
-                        </section>
-                    </details>
                 </section>
 
                 <section class="tab-panel" data-tab="media" id="tab-panel-media">
-                    <div class="tab-panel-inner">
-                        <section class="media-section">
-                            <h2 class="section-title">In Theaters Near You</h2>
-                            <div class="media-grid" id="now-playing-list">
-                                <!-- Loaded via JS -->
+                    <div class="tab-panel-inner pcs">
+                        <div class="pcs-head">
+                            <h2 class="pcs-h1">Películas y Series</h2>
+                            <div class="pcs-filters">
+                                <div class="pcs-seg" role="group" aria-label="Tipo" id="pcs-kind">
+                                    <button type="button" data-kind="all" aria-pressed="true">Todo</button>
+                                    <button type="button" data-kind="movie" aria-pressed="false">Películas</button>
+                                    <button type="button" data-kind="tv" aria-pressed="false">Series</button>
+                                </div>
+                                <span class="pcs-source">Notas de TMDB</span>
+                                <div class="pcs-select">
+                                    <select id="pcs-genre" aria-label="Género">
+                                        <option value="">Género: todos</option>
+                                    </select>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <section class="pcs-featured" id="pcs-featured" aria-roledescription="carrusel" aria-label="Destacados"></section>
+                        <div class="pcs-shelves" id="pcs-shelves"></div>
+
+                        <!-- Saber más: marcas hechas en CSS (sin logos externos, que se rompían) -->
+                        <section class="pcl" aria-labelledby="pcl-title">
+                            <div class="pcs-shelf__head pcl-head">
+                                <h3 class="pcs-shelf__title" id="pcl-title">Saber más <span class="pcs-shelf__sub">Sitios para seguir explorando</span></h3>
+                            </div>
+                            <div class="pcl-grid">
+                            <a class="pcl-card pcl-card--tmdb" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+                                <span class="pcl-mark" aria-hidden="true">TMDB</span>
+                                <span class="pcl-text">
+                                    <strong>TMDB</strong>
+                                    <span>La base de datos de donde salen las fichas</span>
+                                </span>
+                                <svg class="pcl-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+                            </a>
+                            <a class="pcl-card pcl-card--letterboxd" href="https://letterboxd.com/" target="_blank" rel="noopener noreferrer">
+                                <span class="pcl-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span class="pcl-text">
+                                    <strong>Letterboxd</strong>
+                                    <span>Diario de películas y reseñas de la comunidad</span>
+                                </span>
+                                <svg class="pcl-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+                            </a>
+                            <a class="pcl-card pcl-card--imdb" href="https://www.imdb.com/" target="_blank" rel="noopener noreferrer">
+                                <span class="pcl-mark" aria-hidden="true">IMDb</span>
+                                <span class="pcl-text">
+                                    <strong>IMDb</strong>
+                                    <span>Fichas completas, reparto y curiosidades</span>
+                                </span>
+                                <svg class="pcl-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+                            </a>
+                            <a class="pcl-card pcl-card--rotten" href="https://www.rottentomatoes.com/" target="_blank" rel="noopener noreferrer">
+                                <span class="pcl-mark" aria-hidden="true">RT</span>
+                                <span class="pcl-text">
+                                    <strong>Rotten Tomatoes</strong>
+                                    <span>Críticas y el Tomatómetro</span>
+                                </span>
+                                <svg class="pcl-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+                            </a>
                             </div>
                         </section>
-
-                        <section class="media-section">
-                            <h2 class="section-title">Trending Movies</h2>
-                            <div class="media-grid" id="trending-movies-list">
-                                <!-- Loaded via JS -->
-                            </div>
-                        </section>
-
-                        <section class="media-section">
-                            <h2 class="section-title">Latest Series</h2>
-                            <div class="media-grid" id="trending-tv-list">
-                                <!-- Loaded via JS -->
-                            </div>
-                        </section>
-
 
                         <footer class="site-credits footer-credits">
-                            Developed by <a href="https://www.diegogarcia-dev.com.ar" target="_blank">Diego Garcia</a>
+                            Desarrollado por <a href="https://www.diegogarcia-dev.com.ar" target="_blank">Diego Garcia</a>
                         </footer>
                     </div>
                 </section>
 
                 <section class="tab-panel" data-tab="trailers" id="tab-panel-trailers">
-                    <div class="tab-panel-inner">
-                        <section class="media-section">
-                            <h2 class="section-title">Popular Trailers</h2>
-                            <div class="media-grid-trailers" id="popular-trailers-list">
-                                <!-- Loaded via JS -->
+                    <div class="tab-panel-inner pct">
+                        <div class="pcs-head">
+                            <h2 class="pcs-h1">Tráileres</h2>
+                            <div class="pct-filters" role="group" aria-label="Filtrar tráileres" id="pct-filters">
+                                <button type="button" data-filter="all" aria-pressed="true">Todos</button>
+                                <button type="button" data-filter="Trailer" aria-pressed="false">Tráileres</button>
+                                <button type="button" data-filter="Teaser" aria-pressed="false">Teasers</button>
+                                <button type="button" data-filter="movie" aria-pressed="false">Películas</button>
+                                <button type="button" data-filter="tv" aria-pressed="false">Series</button>
+                            </div>
+                        </div>
+
+                        <div class="pct-top">
+                            <section class="pct-player" id="pct-player" aria-label="Reproductor"></section>
+                            <aside class="pct-queue" aria-label="A continuación">
+                                <h3 class="pct-queue__title">A continuación</h3>
+                                <div class="pct-queue__list" id="pct-queue"></div>
+                            </aside>
+                        </div>
+
+                        <section class="pct-new">
+                            <h3 class="pcs-shelf__title">Más recientes</h3>
+                            <div class="pct-grid" id="pct-grid"></div>
+                            <div class="pct-more">
+                                <button type="button" class="pcs-pill" id="pct-more-btn" hidden>Cargar más</button>
                             </div>
                         </section>
 
                         <footer class="site-credits footer-credits">
-                            Developed by <a href="https://www.diegogarcia-dev.com.ar" target="_blank">Diego Garcia</a>
+                            Desarrollado por <a href="https://www.diegogarcia-dev.com.ar" target="_blank">Diego Garcia</a>
                         </footer>
                     </div>
                 </section>
@@ -1178,30 +1357,29 @@
                 <section class="tab-panel" data-tab="news" id="tab-panel-news">
                     <div class="tab-panel-inner">
                         <section class="media-section">
-                            <h2 class="section-title">Latest Industry News</h2>
+                            <h2 class="section-title">Noticias de la industria</h2>
                             <div class="news-grid-home" id="industry-news-list">
                                 <!-- Loaded via JS -->
                             </div>
                         </section>
 
                         <footer class="site-credits footer-credits">
-                            Developed by <a href="https://www.diegogarcia-dev.com.ar" target="_blank">Diego Garcia</a>
+                            Desarrollado por <a href="https://www.diegogarcia-dev.com.ar" target="_blank">Diego Garcia</a>
                         </footer>
                     </div>
                 </section>
             </div>
         </main>
 
-        <!-- Contenedor de anuncios: mismo ancho y alto que la barra inferior, encima de esta misma, solo en Inicio -->
-        <div class="home-ad-dock" id="home-ad-dock" aria-label="Publicidad">
-            <div class="global-ads-container">
-                <script async="async" data-cfasync="false"
-                    src="https://pl29579098.effectivecpmnetwork.com/5b59996c51c718c2f6769a412bd6c106/invoke.js"></script>
-                <div id="container-5b59996c51c718c2f6769a412bd6c106"></div>
-            </div>
-        </div>
-
-        <nav class="tab-footer-nav" id="tab-footer-nav" aria-label="Section navigation">
+        <!-- Barra inferior contenida en un botón: colapsada muestra solo el ícono de la sección
+             activa; al tocarlo se expande con todas las secciones y CineBot. -->
+        <nav class="tab-footer-nav is-collapsed" id="tab-footer-nav" aria-label="Section navigation">
+            <div class="tab-footer-group">
+            <button type="button" class="tab-footer-toggle" id="tab-footer-toggle" aria-expanded="false"
+                aria-controls="tab-footer-items" title="Menú" aria-label="Abrir menú de secciones">
+                <span class="tab-footer-toggle__icon" id="tab-footer-toggle-icon" aria-hidden="true"></span>
+            </button>
+            <div class="tab-footer-items" id="tab-footer-items">
             <button type="button" class="tab-footer-btn active" data-tab="home" title="Inicio" aria-label="Inicio">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1240,7 +1418,9 @@
                 </svg>
                 <span>Noticias</span>
             </button>
-            <button type="button" id="chat-fab" class="tab-footer-btn" title="Ask CineBot"
+            <!-- División: CineBot queda aparte de las secciones dentro de la barra expandida -->
+            <span class="tab-footer-divider" aria-hidden="true"></span>
+            <button type="button" id="chat-fab" class="tab-footer-btn" title="Preguntale a CineBot"
                 aria-label="Open movie chatbot">
                 <!-- Chat icon (default) -->
                 <svg id="chat-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
@@ -1256,6 +1436,11 @@
                 </svg>
                 <span>CineBot</span>
             </button>
+            </div>
+            </div>
+            <!-- Píldora propia de CineBot, a la derecha: al terminar de abrirse la barra, el botón
+                 del chat se muda acá y se despega de las secciones (Main.js → splitFooterChat) -->
+            <div class="tab-footer-group tab-footer-group--chat" id="tab-footer-chat-group"></div>
         </nav>
 
         <button id="back-to-top-btn" class="floating-action-btn back-to-top" title="Volver arriba">
@@ -1269,24 +1454,24 @@
         <div id="chat-overlay"></div>
 
         <!-- Chat Window -->
-        <div id="chat-window" role="dialog" aria-label="Movie Chatbot" aria-hidden="true">
+        <div id="chat-window" class="pcm-panel" role="dialog" aria-label="CineBot" aria-hidden="true">
             <!-- Swipe-down handle (mobile only) -->
             <div id="chat-drag-handle"><span></span></div>
             <div id="chat-header">
-                <div class="chat-avatar">🎬</div>
+                <span class="pcm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"></path></svg></span>
                 <div class="chat-meta">
                     <span class="chat-name">CineBot</span>
-                    <span class="chat-status">Online</span>
+                    <span class="chat-status">En línea</span>
                 </div>
                 <span class="chat-movie-tag" id="chat-movie-tag">General</span>
-                <button id="chat-expand-btn" aria-label="Expand chat" title="Expand / Contract">
+                <button id="chat-expand-btn" aria-label="Ampliar el chat" title="Ampliar / reducir">
                     <svg id="chat-icon-expand" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
                         <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
                     </svg>
                 </button>
-                <button id="chat-close-btn" aria-label="Close chat" title="Close">✕</button>
+                <button id="chat-close-btn" aria-label="Cerrar el chat" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
             </div>
 
 
@@ -1305,20 +1490,23 @@
             </div>
 
             <div id="chat-messages">
-                <div class="chat-separator">Today</div>
+                <div class="chat-separator">Hoy</div>
                 <div class="chat-msg bot">
-                    Hi! I'm <strong>CineBot</strong> 🎬<br>Ask me anything about the current movie — plot, cast,
-                    post-credits scenes, trivia, and more!
+                    Hola, soy <strong>CineBot</strong>. Preguntame lo que quieras sobre la película: trama, reparto,
+                    escenas post-créditos o curiosidades.
                 </div>
             </div>
             <div class="chat-quick-actions" id="chat-quick-actions">
-                <button class="chat-quick-action-btn" id="chat-quiz-btn">🎬 Help me choose a movie</button>
+                <button class="chat-quick-action-btn" data-chat-ask="¿Tiene escena post-créditos?">¿Tiene escena post-créditos?</button>
+                <button class="chat-quick-action-btn" data-chat-ask="¿Quiénes actúan?">¿Quiénes actúan?</button>
+                <button class="chat-quick-action-btn" data-chat-ask="¿Dónde la puedo ver?">¿Dónde la veo?</button>
+                <button class="chat-quick-action-btn" id="chat-quiz-btn">Ayudame a elegir</button>
             </div>
 
             <div id="chat-input-area">
                 <div class="chat-composer">
                     <textarea id="chat-input" rows="1" placeholder="Preguntá lo que quieras..."
-                        aria-label="Chat message"></textarea>
+                        aria-label="Mensaje para CineBot"></textarea>
                     <div class="chat-composer__actions">
                         <button id="chat-clear-btn" title="Limpiar chat" aria-label="Limpiar chat">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -1329,7 +1517,7 @@
                                     d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                             </svg>
                         </button>
-                        <button id="chat-send-btn" aria-label="Send message" disabled>
+                        <button id="chat-send-btn" aria-label="Enviar" disabled>
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                                 stroke-linejoin="round">
@@ -1345,28 +1533,33 @@
 
     <!-- Panel de ajustes del fondo: a nivel raíz (fuera del hero) para que la hoja
          inferior y su overlay no queden atrapados en el contexto de apilado del hero. -->
-    <div class="settings-menu app-sheet" id="backdrop-settings-menu" role="dialog" aria-label="Backdrop settings">
+    <div class="settings-menu app-sheet pcm-panel" id="backdrop-settings-menu" role="dialog" aria-label="Ajustes">
         <!-- Misma estructura que #chat-window: tirador (móvil), cabecera y cuerpo desplazable -->
         <div class="sheet-drag-handle" data-sheet-handle><span></span></div>
         <div class="sheet-header">
-            <div class="chat-avatar" aria-hidden="true">🎞️</div>
+            <span class="pcm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"></line><circle cx="9" cy="7" r="2.5"></circle><line x1="4" y1="17" x2="20" y2="17"></line><circle cx="15" cy="17" r="2.5"></circle></svg></span>
             <div class="chat-meta">
-                <span class="chat-name">Backdrop</span>
-                <span class="sheet-status">Settings</span>
+                <span class="chat-name">Ajustes</span>
+                <span class="sheet-status">Se guardan en este navegador</span>
             </div>
-            <button type="button" class="sheet-close-btn" id="settings-close-btn" aria-label="Close settings"
-                title="Close">✕</button>
+            <button type="button" class="sheet-close-btn" id="settings-close-btn" aria-label="Cerrar ajustes"
+                title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
         </div>
-        <div class="sheet-body">
-            <h4 class="settings-section-title">Backdrop Source</h4>
-            <div class="segmented-control" style="margin-bottom: 16px;">
+        <div class="sheet-body pcm-body">
+            <!-- Cuenta: la arma Scripts/cuenta.js (login con Google y sincronización) -->
+            <section class="pcm-card pcc" id="pc-cuenta" aria-live="polite"></section>
+
+            <section class="pcm-card">
+            <h3 class="pcm-card__title">Fondo de Inicio</h3>
+            <h4 class="settings-section-title">Qué se muestra</h4>
+            <div class="segmented-control">
                 <label class="control-item">
                     <input type="radio" name="bg-source" value="theaters" checked>
-                    <span>In Theaters</span>
+                    <span>En cines</span>
                 </label>
                 <label class="control-item">
                     <input type="radio" name="bg-source" value="favorites">
-                    <span>My Favorites</span>
+                    <span>Mis favoritos</span>
                 </label>
             </div>
 
@@ -1380,7 +1573,7 @@
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <span>Search to add favorites...</span>
+                    <span>Buscar y agregar favoritos</span>
                 </button>
             </div>
 
@@ -1388,56 +1581,109 @@
                 <!-- Loaded via JS -->
             </div>
 
-            <div id="backdrop-order-section"
-                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; margin-bottom: 16px; display: none;">
-                <h4 class="settings-section-title">Backdrop Order</h4>
+            <div id="backdrop-order-section" class="pcm-field" style="display: none;">
+                <h4 class="settings-section-title">Orden</h4>
                 <div class="segmented-control">
                     <label class="control-item">
                         <input type="radio" name="bg-order" value="default" checked>
-                        <span>Default</span>
+                        <span>En orden</span>
                     </label>
                     <label class="control-item">
                         <input type="radio" name="bg-order" value="random">
-                        <span>Random</span>
+                        <span>Al azar</span>
                     </label>
                 </div>
             </div>
 
-            <div id="backdrop-speed-section"
-                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; margin-bottom: 16px;">
-                <h4 class="settings-section-title">Transition Speed</h4>
+            <div id="backdrop-speed-section" class="pcm-field">
+                <h4 class="settings-section-title">Cambiar cada</h4>
                 <div class="segmented-control">
                     <label class="control-item">
                         <input type="radio" name="bg-speed" value="15000">
-                        <span>15s</span>
+                        <span>15 s</span>
                     </label>
                     <label class="control-item">
                         <input type="radio" name="bg-speed" value="30000" checked>
-                        <span>30s</span>
+                        <span>30 s</span>
                     </label>
                     <label class="control-item">
                         <input type="radio" name="bg-speed" value="45000">
-                        <span>45s</span>
+                        <span>45 s</span>
                     </label>
                     <label class="control-item">
                         <input type="radio" name="bg-speed" value="custom">
-                        <span>Custom</span>
+                        <span>Otro</span>
                     </label>
                 </div>
                 <div class="speed-custom" id="backdrop-speed-custom" hidden>
-                    <div class="scroll-picker" id="speed-scroll-picker" role="listbox" aria-label="Select seconds"
+                    <div class="scroll-picker" id="speed-scroll-picker" role="listbox" aria-label="Elegir segundos"
                         tabindex="0">
                         <div class="scroll-picker__highlight" aria-hidden="true"></div>
                         <div class="scroll-picker__track" id="speed-scroll-track">
                             <!-- Items generated by JS -->
                         </div>
                     </div>
-                    <p class="speed-custom__hint" id="backdrop-speed-custom-hint">Between 3 and 3600 seconds</p>
+                    <p class="speed-custom__hint" id="backdrop-speed-custom-hint">Entre 3 y 3600 segundos</p>
                 </div>
             </div>
 
-            <div id="download-backdrop-section"
-                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; margin-bottom: 16px;">
+            </section>
+
+            <section class="pcm-card">
+            <h3 class="pcm-card__title">Apariencia e idioma</h3>
+            <div id="glass-effect-section" class="pcm-field">
+                <h4 class="settings-section-title">Efecto vidrio</h4>
+                <div class="segmented-control">
+                    <label class="control-item">
+                        <input type="radio" name="glass-effect" value="on" checked>
+                        <span>Activado</span>
+                    </label>
+                    <label class="control-item">
+                        <input type="radio" name="glass-effect" value="off">
+                        <span>Desactivado</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="language-section" class="pcm-field">
+                <h4 class="settings-section-title">Idioma de los datos</h4>
+                <div class="pc-lang-field">
+                    <select id="pc-lang-select" aria-label="Idioma de los datos"></select>
+                </div>
+                <p class="pc-lang-hint" id="pc-lang-hint"></p>
+            </div>
+
+            </section>
+
+            <!-- Instalar: la web como app (PWA) y el addon de Stremio. Lo maneja Scripts/instalar.js -->
+            <section class="pcm-card pci" aria-labelledby="pci-title">
+            <h3 class="pcm-card__title" id="pci-title">Instalar</h3>
+
+            <div class="pci-row" id="pci-app">
+                <span class="pci-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M12 7v7"></path><path d="m9 11 3 3 3-3"></path></svg></span>
+                <div class="pci-text">
+                    <strong>PostCredits como app</strong>
+                    <span id="pci-app-hint">Abrila desde tu pantalla de inicio o el escritorio, sin la barra del navegador.</span>
+                </div>
+                <button type="button" class="pci-btn" id="pci-app-btn">Instalar</button>
+            </div>
+            <p class="pci-steps" id="pci-app-steps" hidden></p>
+
+            <div class="pci-row pci-row--stremio" id="pci-stremio">
+                <span class="pci-icon pci-icon--stremio" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="3"></rect><path d="M10 8.5v5l4.2-2.5z" fill="currentColor"></path><path d="M8 21h8"></path></svg></span>
+                <div class="pci-text">
+                    <strong>Addon de Stremio</strong>
+                    <span>Cartelera, tendencias, series de la semana y tráileres de PostCredits dentro de Stremio.</span>
+                </div>
+                <a class="pci-btn pci-btn--stremio" id="pci-stremio-btn" href="#">Instalar</a>
+            </div>
+            <div class="pci-links">
+                <a class="pci-link" id="pci-stremio-web" href="#" target="_blank" rel="noopener noreferrer">Usar en Stremio Web</a>
+                <button type="button" class="pci-link" id="pci-stremio-copy">Copiar enlace del addon</button>
+            </div>
+            </section>
+
+            <div id="download-backdrop-section">
                 <button id="download-backdrop-btn" class="settings-action-btn" type="button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1445,7 +1691,7 @@
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
-                    <span>Download Current Backdrop</span>
+                    <span>Descargar el fondo actual</span>
                 </button>
             </div>
 
@@ -1453,29 +1699,29 @@
     </div>
 
     <!-- Buscador de favoritos: su propia ventana flotante (misma piel que el chat) -->
-    <div class="app-sheet fav-search-sheet" id="fav-search-sheet" role="dialog" aria-label="Add favorites"
+    <div class="app-sheet fav-search-sheet pcm-panel" id="fav-search-sheet" role="dialog" aria-label="Agregar favoritos"
         aria-hidden="true">
         <div class="sheet-drag-handle" data-sheet-handle><span></span></div>
         <div class="sheet-header">
-            <button type="button" class="sheet-back-btn" id="fav-search-back-btn" aria-label="Back to settings"
-                title="Back">
+            <button type="button" class="sheet-back-btn" id="fav-search-back-btn" aria-label="Volver a Ajustes"
+                title="Volver">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
             </button>
-            <div class="chat-avatar" aria-hidden="true">❤️</div>
+            <span class="pcm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"></path></svg></span>
             <div class="chat-meta">
-                <span class="chat-name">Favorites</span>
-                <span class="sheet-status">Search &amp; add</span>
+                <span class="chat-name">Mis favoritos</span>
+                <span class="sheet-status">Buscá y agregá películas o series</span>
             </div>
-            <button type="button" class="sheet-close-btn" id="fav-search-close-btn" aria-label="Close favorites search"
-                title="Close">✕</button>
+            <button type="button" class="sheet-close-btn" id="fav-search-close-btn" aria-label="Cerrar favoritos"
+                title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
         </div>
         <div class="sheet-body">
             <div class="sheet-hero">
-                <div class="sheet-hero__greeting">Your backdrop, your movies</div>
-                <h2 class="sheet-hero__question">What do you want to see in the background?</h2>
+                <div class="sheet-hero__greeting">Tu fondo, tus películas</div>
+                <h2 class="sheet-hero__question">¿Qué querés ver de fondo?</h2>
             </div>
             <label class="fav-search-field">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -1484,8 +1730,8 @@
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="search" id="settings-mini-search" placeholder="Search movies or TV shows..."
-                    autocomplete="off" spellcheck="false" aria-label="Search movies or TV shows">
+                <input type="search" id="settings-mini-search" placeholder="Buscá películas o series"
+                    autocomplete="off" spellcheck="false" aria-label="Buscar películas o series">
             </label>
             <div id="settings-mini-results" class="fav-search-results" aria-live="polite"></div>
         </div>
@@ -1498,75 +1744,72 @@
             tabindex="-1">
             <div class="sheet-drag-handle" data-sheet-handle><span></span></div>
             <div class="sheet-header">
-                <div class="chat-avatar" aria-hidden="true">📰</div>
+                <span class="pcm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"></path><path d="M17 9h3v8a2 2 0 0 1-2 2"></path><line x1="8" y1="9" x2="13" y2="9"></line><line x1="8" y1="13" x2="13" y2="13"></line></svg></span>
                 <div class="chat-meta">
-                    <span class="chat-name" id="news-reader-source">News</span>
-                    <span class="sheet-status" id="news-reader-category">Article</span>
+                    <span class="chat-name" id="news-reader-source">Noticias</span>
+                    <span class="sheet-status" id="news-reader-category">Nota</span>
                 </div>
-                <button type="button" class="sheet-close-btn" data-news-close aria-label="Close article"
-                    title="Close">✕</button>
+                <button type="button" class="sheet-close-btn" data-news-close aria-label="Cerrar nota"
+                    title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
             </div>
             <div class="news-reader__scroll" id="news-reader-scroll"></div>
         </article>
     </div>
 
     <!-- Cine-Roulette Modal -->
-    <div id="roulette-modal" class="roulette-modal">
-        <div class="roulette-modal-content app-sheet" role="dialog" aria-label="Cine-Roulette">
+    <div id="roulette-modal" class="roulette-modal pcm-dialog-wrap">
+        <div class="roulette-modal-content app-sheet pcm-dialog" role="dialog" aria-modal="true" aria-labelledby="roulette-title">
             <div class="sheet-drag-handle" data-sheet-handle><span></span></div>
             <div class="sheet-header">
-                <div class="chat-avatar" aria-hidden="true">🎲</div>
+                <span class="pcm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"></rect><circle cx="9" cy="9" r="1.1" fill="currentColor"></circle><circle cx="15" cy="15" r="1.1" fill="currentColor"></circle><circle cx="15" cy="9" r="1.1" fill="currentColor"></circle><circle cx="9" cy="15" r="1.1" fill="currentColor"></circle></svg></span>
                 <div class="chat-meta">
-                    <span class="chat-name">Cine-Roulette</span>
-                    <span class="sheet-status">Decide for me</span>
+                    <span class="chat-name" id="roulette-title">Ruleta de películas</span>
+                    <span class="sheet-status">¿No sabés qué ver? Que decida la suerte</span>
                 </div>
                 <button type="button" class="sheet-close-btn roulette-close-btn" id="roulette-close-btn"
-                    aria-label="Close roulette" title="Close">✕</button>
+                    aria-label="Cerrar ruleta" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
             </div>
-            <div class="sheet-body">
-                <div class="sheet-hero">
-                    <div class="sheet-hero__greeting">Can't decide?</div>
-                    <h2 class="sheet-hero__question roulette-modal-title">Let the movie gods choose</h2>
-                </div>
-
+            <div class="sheet-body pcm-body">
                 <div class="roulette-genre-selector">
-                    <span class="genre-selector-label">Filter by Genre:</span>
-                    <select id="roulette-genre-select" class="roulette-select">
-                        <option value="">All Genres</option>
-                        <option value="28">Action</option>
-                        <option value="12">Adventure</option>
-                        <option value="16">Animation</option>
-                        <option value="35">Comedy</option>
-                        <option value="80">Crime</option>
-                        <option value="99">Documentary</option>
+                    <!-- El select sigue siendo la fuente del género; los chips lo manejan -->
+                    <select id="roulette-genre-select" class="roulette-select visually-hidden" tabindex="-1" aria-hidden="true">
+                        <option value="">Todos</option>
+                        <option value="28">Acción</option>
+                        <option value="12">Aventura</option>
+                        <option value="16">Animación</option>
+                        <option value="35">Comedia</option>
+                        <option value="80">Crimen</option>
+                        <option value="99">Documental</option>
                         <option value="18">Drama</option>
-                        <option value="10751">Family</option>
-                        <option value="14">Fantasy</option>
-                        <option value="36">History</option>
-                        <option value="27">Horror</option>
-                        <option value="10402">Music</option>
-                        <option value="9648">Mystery</option>
+                        <option value="10751">Familia</option>
+                        <option value="14">Fantasía</option>
+                        <option value="36">Historia</option>
+                        <option value="27">Terror</option>
+                        <option value="10402">Música</option>
+                        <option value="9648">Misterio</option>
                         <option value="10749">Romance</option>
-                        <option value="878">Sci-Fi</option>
-                        <option value="53">Thriller</option>
-                        <option value="10752">War</option>
+                        <option value="878">Ciencia ficción</option>
+                        <option value="53">Suspenso</option>
+                        <option value="10752">Bélica</option>
                         <option value="37">Western</option>
                     </select>
+                    <div class="pcm-chips" id="roulette-genre-chips" role="radiogroup" aria-label="Género"></div>
                 </div>
 
                 <div class="roulette-wheel-container">
                     <div class="roulette-pointer"></div>
                     <div class="roulette-track" id="roulette-track">
-                        <!-- Posters spinning horizontally -->
+                        <!-- Pósters que giran en horizontal -->
                     </div>
                 </div>
 
-                <button class="roulette-spin-btn" id="roulette-spin-btn">SPIN THE WHEEL</button>
+                <!-- Resultado -->
+                <div id="roulette-winner-card" class="roulette-winner-card" aria-live="polite"></div>
 
-                <!-- Winner details card -->
-                <div id="roulette-winner-card" class="roulette-winner-card">
-                    <!-- Winner poster and details render dynamically -->
-                </div>
+                <button class="roulette-spin-btn" id="roulette-spin-btn">
+                    <span class="pcm-btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"></rect><circle cx="9" cy="9" r="1.1" fill="currentColor"></circle><circle cx="15" cy="15" r="1.1" fill="currentColor"></circle><circle cx="15" cy="9" r="1.1" fill="currentColor"></circle><circle cx="9" cy="15" r="1.1" fill="currentColor"></circle></svg></span>
+                    <span class="roulette-spin-label">Girar la ruleta</span>
+                </button>
             </div>
         </div>
     </div>
@@ -1592,31 +1835,40 @@
             </div>
         </div>
     </div>
-    <!-- Trivia Modal -->
-    <div id="trivia-modal" class="trivia-modal">
-        <div class="trivia-modal-content">
-            <button class="trivia-close-btn" id="trivia-close-btn" aria-label="Close Trivia">&times;</button>
-            <div class="trivia-header">
-                <h3>🏆 CINE-TRIVIA</h3>
-                <div class="trivia-score-badge">Créditos: <span id="trivia-credits-value">0</span></div>
+    <!-- Trivia -->
+    <div id="trivia-modal" class="trivia-modal pcm-dialog-wrap">
+        <div class="trivia-modal-content pcm-dialog" role="dialog" aria-modal="true" aria-labelledby="trivia-title">
+            <div class="sheet-drag-handle" data-sheet-handle><span></span></div>
+            <div class="sheet-header trivia-header">
+                <span class="pcm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.6"></path><circle cx="12" cy="17" r=".9" fill="currentColor"></circle></svg></span>
+                <div class="chat-meta">
+                    <span class="chat-name" id="trivia-title">Trivia</span>
+                    <span class="sheet-status" id="trivia-subtitle">Cine en general</span>
+                </div>
+                <div class="trivia-score-badge" title="Créditos ganados">★ <span id="trivia-credits-value">0</span> <span class="trivia-score-label">créditos</span></div>
+                <button class="sheet-close-btn trivia-close-btn" id="trivia-close-btn" aria-label="Cerrar trivia" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
             </div>
-            <div class="trivia-tabs">
-                <button class="trivia-tab-btn active" id="trivia-tab-quiz">📝 Jugar</button>
-                <button class="trivia-tab-btn" id="trivia-tab-store">🎨 Tienda de Temas</button>
-            </div>
-            <div class="trivia-body" id="trivia-body">
-                <!-- Dynamic Content -->
+            <div class="pcm-body trivia-scroll">
+                <div class="trivia-tabs segmented-control" role="tablist">
+                    <button class="trivia-tab-btn active" id="trivia-tab-quiz" role="tab">Jugar</button>
+                    <button class="trivia-tab-btn" id="trivia-tab-store" role="tab">Temas</button>
+                </div>
+                <div class="trivia-body" id="trivia-body"></div>
             </div>
         </div>
     </div>
 
-    <script src="/Scripts/Main.js" defer></script>
+    <script src="/Scripts/Main.js?v=20261217u" defer></script>
+    <script src="/Scripts/anuncio_fijo.js?v=20261217u" defer></script>
+    <script src="/Scripts/glass.js?v=20261217u" type="module"></script>
+    <script src="/Scripts/cuenta.js?v=20261217u" type="module"></script>
+    <script src="/Scripts/instalar.js?v=20261217u" defer></script>
     <script>
         (function () {
             // Load and apply custom neon theme on page load
             const savedTheme = localStorage.getItem('active_theme') || 'default';
             if (savedTheme !== 'default') {
-                document.documentElement.className = `theme-${savedTheme}`;
+                document.documentElement.classList.add(`theme-${savedTheme}`);
             }
 
             /* ── Elements ───────────────────────────────────────────── */
@@ -1739,10 +1991,15 @@
             if (overlay) overlay.addEventListener('click', () => toggleChat(false));
 
             /* ── Swipe-down to close (mobile drag handle) ────────────── */
+            // Se puede arrastrar desde el tirador o desde toda la cabecera (salvo sus botones):
+            // el tirador solo es una franja muy fina, difícil de agarrar en el celular.
             const dragHandle = document.getElementById('chat-drag-handle');
-            if (dragHandle) {
-                dragHandle.addEventListener('touchstart', (e) => {
-                    if (!isOpen) return;
+            const chatHeader = document.getElementById('chat-header');
+            const dragZones = [dragHandle, chatHeader].filter(Boolean);
+            if (dragZones.length) {
+                const onDragStart = (e) => {
+                    if (!isOpen || !isMobile()) return;
+                    if (e.target.closest('button, a, input, textarea')) return;
                     const startY = e.touches[0].clientY;
                     let currentY = startY;
 
@@ -1760,6 +2017,7 @@
                     function onEnd() {
                         document.removeEventListener('touchmove', onMove);
                         document.removeEventListener('touchend', onEnd);
+                        document.removeEventListener('touchcancel', onEnd);
 
                         const dy = currentY - startY;
                         chatWin.classList.remove('sheet-dragging'); // restore transition
@@ -1778,8 +2036,10 @@
 
                     document.addEventListener('touchmove', onMove, { passive: false });
                     document.addEventListener('touchend', onEnd, { passive: true });
+                    document.addEventListener('touchcancel', onEnd, { passive: true });
                     e.preventDefault();
-                }, { passive: false });
+                };
+                dragZones.forEach((zone) => zone.addEventListener('touchstart', onDragStart, { passive: false }));
             }
 
             /* ── Expand chat desktop logic ─────────────────────────── */
@@ -1874,8 +2134,8 @@
             function initMovieChat(title) {
                 if (!movieChats[title]) {
                     movieChats[title] = [
-                        { role: 'system', content: 'Today', type: 'separator' },
-                        { role: 'assistant', content: `Hi! I'm **CineBot** 🎬\nAsk me anything about **${title === 'General' ? 'movies' : title}** — plot, cast, post-credits scenes, trivia, and more!`, type: 'bot' }
+                        { role: 'system', content: 'Hoy', type: 'separator' },
+                        { role: 'assistant', content: `Hola, soy **CineBot**. Preguntame lo que quieras sobre **${title === 'General' ? 'cine' : title}**: trama, reparto, escenas post-créditos o curiosidades.`, type: 'bot' }
                     ];
 
                     // Manage empty tabs limit: keep at most 3 empty movie tabs
@@ -1945,7 +2205,7 @@
                 if (msg.type === 'separator' || msg.role === 'system') {
                     const sep = document.createElement('div');
                     sep.className = 'chat-separator';
-                    sep.textContent = msg.content;
+                    sep.textContent = msg.content === 'Today' ? 'Hoy' : msg.content;
                     messages.appendChild(sep);
                 } else {
                     const div = document.createElement('div');
@@ -1988,7 +2248,7 @@
                 movieTag.textContent = activeMovie;
                 const statusEl = document.querySelector('.chat-status');
                 if (statusEl) {
-                    statusEl.textContent = `Talking about: ${activeMovie}`;
+                    statusEl.textContent = activeMovie === 'General' ? 'En línea · cine en general' : `En línea · ${activeMovie}`;
                 }
                 updateChatHero();
             }
@@ -2121,7 +2381,7 @@
                         body: JSON.stringify({
                             Mensaje: "QUIZ_RESULT",
                             Pelicula: activeMovie,
-                            Idioma: navigator.language || 'es-MX',
+                            Idioma: window.PC_LANG || navigator.language || 'es-MX',
                             QuizAnswers: { mood, era, social }
                         })
                     });
@@ -2150,7 +2410,7 @@
                     addMessage("⚠️ Algo salió mal al buscar la recomendación. Por favor, reintenta.", 'error', false);
                 } finally {
                     input.disabled = false;
-                    input.placeholder = "Ask about the movie...";
+                    input.placeholder = "Preguntá lo que quieras...";
                     sendBtn.disabled = input.value.trim() === '';
                     if (quickActions) {
                         quickActions.style.display = 'flex';
@@ -2230,6 +2490,18 @@
                 saveChats();
             }
 
+            // Sugerencias rápidas: escriben la pregunta y la envían
+            if (quickActions) {
+                quickActions.addEventListener('click', (e) => {
+                    const ask = e.target.closest('[data-chat-ask]');
+                    if (!ask || input.disabled) return;
+                    input.value = ask.dataset.chatAsk;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    sendBtn.disabled = false;
+                    sendBtn.click();
+                });
+            }
+
             if (quizBtn) {
                 quizBtn.addEventListener('click', startQuizFlow);
             }
@@ -2273,7 +2545,7 @@
                         body: JSON.stringify({
                             Mensaje: texto,
                             Pelicula: activeMovie,
-                            Idioma: navigator.language || 'es-MX',
+                            Idioma: window.PC_LANG || navigator.language || 'es-MX',
                             Historial: historyToSend
                         })
                     });
